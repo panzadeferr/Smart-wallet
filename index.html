@@ -1,0 +1,133 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Smart Wallet</title><meta name="theme-color" content="#071633"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#071633;--panel:#10254d;--line:#24406f;--paper:#f4f7ff;--ink:#0a1a38;--mute:#a9b8d8;--mute2:#52648a;--green:#2fe39a;--deep:#0b3f36;--blue:#1668f0;--warn:#ffd166}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:#fff;font:400 15px/1.4 Figtree,system-ui,sans-serif;max-width:440px;margin:auto;padding:16px 16px calc(92px + env(safe-area-inset-bottom))}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:4px 0 14px}h2{font-size:16px;margin:22px 0 10px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.hero{background:var(--deep);border:1px solid #1d7a64;border-radius:22px;padding:18px}.hero b{display:block;font-size:40px;color:var(--green);font-weight:800}
+.p{background:var(--paper);color:var(--ink);border-radius:16px;padding:14px;margin-bottom:8px;display:block;width:100%;text-align:left}
+.p small{display:block;color:var(--mute2)}.d{background:var(--panel);border-radius:16px;padding:14px;margin-bottom:8px}.d small,.mute{color:var(--mute);font-size:13px}
+.row{display:flex;align-items:center;gap:12px}.row .g{flex:1;min-width:0}.val{font-weight:800;font-size:17px;white-space:nowrap;text-align:right}
+.tile{width:46px;height:32px;border-radius:7px;flex:none}
+.win{background:var(--green);color:#05291c;border-radius:20px;padding:18px}.win b{display:block;font-size:24px;font-weight:800;line-height:1.15}.win .val{font-size:30px;text-align:left;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}.chips button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:800;border-color:var(--paper)}
+label{display:block;font-size:13px;color:var(--mute);margin-top:10px}input,select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px;min-height:46px;margin-top:4px}
+label.ck{display:flex;gap:10px;align-items:center;color:#fff;font-size:15px;min-height:44px}label.ck input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--green)}
+.cta{display:block;width:100%;background:var(--blue);border-radius:14px;padding:14px;font-weight:800;margin-top:12px;min-height:48px}
+.sm{border:1px solid currentColor;border-radius:10px;padding:8px 12px;min-height:40px}
+.bar{height:10px;background:#1c3766;border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--green)}
+.map{width:100%;border-radius:18px;display:block;margin-bottom:12px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#050f26;border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:88px;font-size:12px;color:var(--mute);padding:6px 0;min-height:52px}nav svg{display:block;margin:0 auto 2px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--green);font-weight:800}
+</style></head><body><main id="app"></main><nav id="nav"></nav>
+<script>
+const CARDS=[
+['san','Santander Rewards','Credit','#c8102e',0,'3% eating out, takeaways, travel, fuel in year 1; else 0.25%'],
+['green','Amex Green (US)','Charge','#2f7d5b',0,'3 points on restaurants, travel, transit; else 1'],
+['chase','Chase debit','Debit','#1b4fa0',0,'2% on food, travel, fuel if you meet the rules'],
+['paypal','PayPal debit','Debit','#0a7bc2',0,'1% until 19 Jan 2027, then 0.1%, in points'],
+['ultra','Lloyds Ultra','Credit','#0d6b4f',0,'0.25%, no foreign fee'],
+['bcard','Barclaycard Rewards','Credit','#0099cc',0,'0.25%, no foreign fee'],
+['zilch','Zilch','Pay now','#6b35c9',2.99,'Up to 2% if unlocked first. Check the app'],
+['lloyds','Lloyds debit','Debit','#1e7a46',2.99,'No standard rate found'],
+['halifax','Halifax debit','Debit','#1f5fd0',2.99,'No standard rate found'],
+['tsb','TSB debit','Debit','#2456a8',2.99,'No standard rate found'],
+['nation','Nationwide debit','Debit','#28306f',2.99,'No standard rate found'],
+['hsbc','HSBC Premier debit','Debit','#8c1c22',2.99,'No standard UK cashback found'],
+['rentd','Rentd','Debit','#3b3f58',2.99,'Points not valued yet'],
+['basic','Amex Business Basic','Business','#5b6577',2.99,'No rewards'],
+['tide','Tide debit','Business','#3346d3',0,'Business card, not compared'],
+['bprem','Barclays Premier debit','Coming soon','#111c33',0,'Add it when it arrives']];
+const C=Object.fromEntries(CARDS.map(c=>[c[0],{id:c[0],name:c[1],type:c[2],col:c[3],fx:c[4],note:c[5]}]));
+const CATS=['Eating out','Takeaway','Transport','Fuel','Supermarket','Flights','Hotels','Online shopping','Other'];
+const EAT=['Eating out','Takeaway'],MOVE=['Transport','Fuel'],AMEX=['green','basic'];
+const now=()=>new Date(),iso=()=>now().toLocaleDateString('en-CA'),month=()=>iso().slice(0,7);
+const fresh=()=>({setup:false,off:Object.fromEntries(CARDS.map(c=>[c[0],true])),offers:[],log:[],pv:1,usd:0,sanFrom:'',zilch:false,save:false,pays:0,used:0,m:month()});
+const KEY='sw-pwa-1';let S=fresh();try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function roll(){if(S.m!==month()){S.m=month();S.pays=0;S.used=0}}
+let view='home',Q={cat:'Eating out',amt:40,abroad:false,amex:true,shop:''};
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const gbp=n=>(n<0?'-':'')+'£'+Math.abs(n).toFixed(2);
+const chaseOk=()=>S.save&&S.pays>=15;
+function sanBoost(){if(!S.sanFrom)return true;const[a,b]=S.sanFrom.split('-').map(Number),n=now();return (n.getFullYear()-a)*12+n.getMonth()+1-b<12}
+function base(id,q){const{cat,amt,abroad}=q,food=EAT.includes(cat)||MOVE.includes(cat);let v=0,why=C[id].note,pts=false;
+ if(id==='san'){const r=food&&sanBoost()?3:.25;v=amt*r/100;why=r+'% cashback'}
+ if(id==='green'){const x=food||cat==='Flights'||cat==='Hotels'?3:1;v=amt*(x*S.pv-S.usd)/100;why=x+'X points'+(S.usd?', less '+S.usd+'% to repay':'');pts=true}
+ if(id==='chase'){const ok=food||cat==='Supermarket';if(abroad){why='No cashback abroad'}else if(!ok){why='No cashback on this'}else if(!chaseOk()){why='0% until you meet the rules (see More)'}else{v=Math.min(amt*.02,Math.max(0,20-S.used));why='2% cashback, £20 a month cap'}}
+ if(id==='paypal'){const r=iso()<'2027-01-20'?1:.1;v=amt*r/100;why=r+'% in PayPal points';pts=true}
+ if(id==='ultra'||id==='bcard'){v=amt*.0025;why='0.25% cashback'}
+ if(id==='zilch'){const r=S.zilch?2:0;v=amt*r/100;why=S.zilch?'2%: unlock in the app before paying':'Not counted (see More)';pts=true}
+ return{v,why,pts}}
+function offersFor(id,q){const s=q.shop.trim().toLowerCase();if(!s)return[];return S.offers.filter(o=>o.card===id&&(' '+s+' ').includes(' '+o.shop.trim().toLowerCase()+' ')&&q.amt>=o.min&&(!o.end||o.end>=iso()))}
+function rank(q){return CARDS.map(c=>c[0]).filter(id=>!S.off[id]&&id!=='tide'&&id!=='bprem'&&(q.amex||!AMEX.includes(id))).map((id,i)=>{
+ let{v,why,pts}=base(id,q),todo=null;
+ for(const o of offersFor(id,q)){let x=o.pct?q.amt*o.val/100:o.val;if(o.cap)x=Math.min(x,o.cap);if(o.on){v+=x;why+=' + offer '+gbp(x)}else todo={o,x}}
+ const fee=q.abroad?q.amt*C[id].fx/100:0;if(fee)why+=', minus '+gbp(fee)+' foreign fee (check)';
+ return{id,v,net:v-fee,why,pts,todo,i}}).sort((a,b)=>Math.round((b.net-a.net)*100)||a.pts-b.pts||a.i-b.i)}
+const tile=id=>`<span class="tile" style="background:${C[id].col}"></span>`;
+const V={};
+V.home=()=>{const h=now().getHours(),m=S.log.filter(l=>l.d.startsWith(month())),sum=m.reduce((a,l)=>a+l.v,0);
+ const picks=['Eating out','Supermarket','Transport','Other'].map(cat=>{const r=rank({cat,amt:40,abroad:false,amex:true,shop:''})[0];return`<button class="p row" data-pick="${cat}">${tile(r.id)}<span class="g"><b>${cat==='Other'?'Everything else':cat}</b><small>${C[r.id].name}${AMEX.includes(r.id)?', if Amex is taken':''}</small></span><span class="val">${gbp(r.net)}<small>on £40</small></span></button>`}).join('');
+ return`<p class="mute">Money Hunters Smart Wallet</p><h1>Good ${h<12?'morning':h<18?'afternoon':'evening'}</h1>
+ <div class="hero">Earned this month<b>${gbp(sum)}</b><span class="mute">${m.length} purchase${m.length===1?'':'s'} you logged. Points are estimates.</span></div>
+ <h2>Which card today</h2>${picks}
+ <h2>Watch out</h2>${iso()<'2027-01-20'?'<div class="d">PayPal debit rewards drop from 20 Jan<br><small>From 1% to 0.1%</small></div>':''}
+ <div class="d">${S.sanFrom?(sanBoost()?'Santander 3% lasts 12 months from '+S.sanFrom:'Santander 3% has ended'):'Add the month you opened Santander'}<br><button class="sm" data-go="more">Settings</button></div>`};
+let N={state:'idle',list:[]};
+const KINDS={supermarket:'Supermarket',convenience:'Supermarket',restaurant:'Eating out',cafe:'Eating out',pub:'Eating out',fast_food:'Takeaway',fuel:'Fuel',station:'Transport',hotel:'Hotels'};
+function dist(a,b,c,d){const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)*r/2),y=(c-a)*r;return Math.hypot(x,y)*6371000}
+function find(){if(!navigator.geolocation){N={state:'err',list:[],msg:'This browser cannot share location.'};return draw()}
+ N={state:'busy',list:[]};draw();
+ navigator.geolocation.getCurrentPosition(async p=>{const{latitude:la,longitude:lo}=p.coords,at=`(around:500,${la.toFixed(4)},${lo.toFixed(4)})`;
+  const q=`[out:json][timeout:20];(nwr["shop"~"^(supermarket|convenience)$"]["name"]${at};nwr["amenity"~"^(restaurant|cafe|pub|fast_food|fuel)$"]["name"]${at};nwr["railway"="station"]["name"]${at};nwr["tourism"="hotel"]["name"]${at};);out center 150;`;
+  try{const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:q}),signal:AbortSignal.timeout(25000)});if(!r.ok)throw 0;
+   const j=await r.json();N={state:'done',at:[la,lo],list:j.elements.map(e=>{const t=e.tags,k=KINDS[t.shop]||KINDS[t.amenity]||KINDS[t.railway]||KINDS[t.tourism],y=e.lat??e.center?.lat,x=e.lon??e.center?.lon;return k&&y!=null?{name:t.name,cat:k,y,x,m:Math.round(dist(la,lo,y,x))}:null}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,25)}}
+  catch(e){N={state:'err',list:[],msg:'The shop list did not load. Try again in a minute.'}}
+  if(view==='nearby')draw()},
+ e=>{N={state:'err',list:[],msg:e.code===1?'Location is blocked. Allow it for this site in your browser settings.':'Your location was not found. Try again.'};if(view==='nearby')draw()},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+function radar(){const[la,lo]=N.at,k=75/500;return`<svg class="map" viewBox="0 0 340 170" role="img" aria-label="Shops around you, north at the top"><rect width="340" height="170" fill="#dfe8f7"/><g fill="none" stroke="#b8c8e8"><circle cx="170" cy="85" r="37"/><circle cx="170" cy="85" r="75"/></g><circle cx="170" cy="85" r="7" fill="#1668f0" stroke="#fff" stroke-width="3"/>${N.list.slice(0,8).map((s,i)=>{const x=170+dist(s.y,lo,s.y,s.x)*Math.sign(s.x-lo)*k,y=85-(s.y-la)*111195*k;return`<circle cx="${x}" cy="${y}" r="9" fill="#0a1a38"/><text x="${x}" y="${y+4}" text-anchor="middle" fill="#2fe39a" font-size="11" font-weight="800">${i+1}</text>`}).join('')}<text x="170" y="14" text-anchor="middle" font-size="11" fill="#52648a">N</text></svg>`}
+V.nearby=()=>`<h1>Nearby</h1><p class="mute">Shops within 500 m. Your location goes to OpenStreetMap's search service only when you tap.</p><button class="cta" data-find ${N.state==='busy'?'disabled':''}>${N.state==='busy'?'Looking…':N.state==='done'?'Look again':'Find shops near me'}</button><div style="height:12px"></div>
+ ${N.state==='err'?`<div class="d" role="alert">${N.msg}</div>`:''}
+ ${N.state==='done'?(N.list.length?radar()+N.list.map((s,i)=>{const r=rank({cat:s.cat,amt:40,abroad:false,amex:true,shop:s.name})[0];return r?`<button class="p row" data-pick="${s.cat}" data-name="${esc(s.name)}"><b>${i+1}</b><span class="g"><b>${esc(s.name)}</b><small>${s.m} m. Use ${C[r.id].name}${AMEX.includes(r.id)?', if Amex is taken':''}</small></span><span class="val">${gbp(r.net)}<small>on £40</small></span></button>`:''}).join('')+'<p class="mute">Shop data © OpenStreetMap contributors.</p>':'<div class="d">No shops found within 500 m.</div>'):''}`;
+function results(){const R=rank(Q),w=R[0],miss=R.filter(r=>r.todo).sort((a,b)=>b.todo.x-a.todo.x)[0];
+ if(!w)return'<p class="mute">Switch on a card in Cards.</p>';
+ return`<div class="win">Best card<b>${C[w.id].name}</b><div class="val">${gbp(w.net)}</div><span>${w.why}${AMEX.includes(w.id)?'. Only where Amex is taken':''}</span></div>
+ <button class="cta" data-log="${w.id}">I paid with this card</button>
+ ${miss?`<div class="d" style="margin-top:10px;border:1px solid var(--warn)">${C[miss.id].name} has an offer worth ${gbp(miss.todo.x)}.<br><small>Activate it in your bank app first.</small><br><button class="sm" data-on="${miss.todo.o.id}">I activated it</button></div>`:''}
+ <h2>Other cards</h2>${R.slice(1,6).map(r=>`<button class="p row" data-log="${r.id}" aria-label="I paid with ${C[r.id].name}">${tile(r.id)}<span class="g"><b>${C[r.id].name}</b><small>${r.why}</small></span><span class="val">${gbp(r.net)}</span></button>`).join('')}<p class="mute">Tap a card if you paid with it.</p>`}
+V.best=()=>`<h1>Best card</h1><div class="chips">${CATS.map(c=>`<button data-cat="${c}" aria-pressed="${Q.cat===c}">${c}</button>`).join('')}</div>
+ <label>Amount in £<input id="amt" type="number" inputmode="decimal" min="0" value="${Q.amt}"></label>
+ <label>Shop name, to use your offers<input id="shop" value="${esc(Q.shop)}" placeholder="e.g. Booking.com"></label>
+ <label class="ck"><input type="checkbox" data-q="abroad" ${Q.abroad?'checked':''}>Abroad or foreign currency</label>
+ <label class="ck"><input type="checkbox" data-q="amex" ${Q.amex?'checked':''}>Shop takes Amex</label>
+ <div id="res" style="margin-top:10px">${results()}</div>`;
+V.cards=()=>`<h1>${S.setup?'My cards':'Choose your cards'}</h1><p class="mute" style="margin-bottom:12px">Tick the cards you have.</p>${CARDS.map(c=>`<label class="ck d row" style="border-left:8px solid ${c[3]}"><span class="g"><b>${c[1]}</b><br><small>${c[2]}. ${c[5]}</small></span>${c[0]==='tide'||c[0]==='bprem'?'':`<input type="checkbox" data-card="${c[0]}" aria-label="Compare ${c[1]}" ${S.off[c[0]]?'':'checked'}>`}</label>`).join('')}<p class="mute">Card numbers are never needed. Your choices stay on this phone.</p>${S.setup?'':'<button class="cta" data-done>Done</button>'}`;
+V.more=()=>`<h1>More</h1><h2>Chase rules this month</h2><div class="d">${S.pays} of 15 payments<div class="bar"><i style="width:${Math.min(100,S.pays/.15)}%"></i></div><button class="sm" data-pay="-1">−1</button> <button class="sm" data-pay="1">+1</button> <button class="sm" data-pay="15">I have 15</button>
+ <label class="ck"><input type="checkbox" data-s="save" ${S.save?'checked':''}>£1,000 or more in Chase savings</label>Cashback used: ${gbp(S.used)} of £20<br><small>${chaseOk()?'Rules met: 2% is counted':'Not met yet: Chase is counted as 0%'}. Rules from non-Chase sites, so check your app.</small></div>
+ <h2>My offers</h2>${S.offers.map(o=>`<div class="d"><b>${esc(o.shop)}</b>: ${o.pct?o.val+'%':gbp(o.val)} on ${C[o.card].name}<br><small>${o.min?'Spend '+gbp(o.min)+'+. ':''}${o.cap?'Cap '+gbp(o.cap)+'. ':''}${o.end?'Ends '+o.end+'. ':''}${o.on?'Activated':'Not activated'}</small><br><button class="sm" data-del="${o.id}">Delete</button></div>`).join('')||'<p class="mute">No offers yet. Add one you see in a bank app.</p>'}
+ <form id="of" class="d"><label>Shop<input name="shop" required></label><label>Card<select name="card">${CARDS.filter(c=>c[0]!=='tide'&&c[0]!=='bprem').map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></label>
+ <label>Reward type<select name="pct"><option value="1">Percent back</option><option value="">Pounds back</option></select></label><label>Reward<input name="val" type="number" step="any" min="0" required></label><label>Minimum spend £<input name="min" type="number" step="any" min="0"></label><label>Cap £<input name="cap" type="number" step="any" min="0"></label><label>Ends<input name="end" type="date"></label><label class="ck"><input type="checkbox" name="on">Already activated</label><button class="cta">Save offer</button></form>
+ <h2>Settings</h2><div class="d"><label>Month you opened Santander<input type="month" data-s="sanFrom" value="${S.sanFrom}"></label><label>Value of 1 Amex point, in US cents<input type="number" step=".1" min="0" data-s="pv" value="${S.pv}"></label><label>Cost to repay Amex in dollars, %<input type="number" step=".1" min="0" data-s="usd" value="${S.usd}"></label><label class="ck"><input type="checkbox" data-s="zilch" ${S.zilch?'checked':''}>Count Zilch 2% (I unlock it first)</label></div>
+ <h2>Logged purchases</h2>${S.log.slice(-10).reverse().map(l=>`<div class="d row"><span class="g">${esc(l.cat)} ${gbp(l.amt)}<br><small>${C[l.card].name}, ${l.d}</small></span><span class="val">${gbp(l.v)}</span><button class="sm" data-undo="${l.id}">Remove</button></div>`).join('')||'<p class="mute">Nothing yet.</p>'}
+ <p class="mute" style="margin-top:18px">Test version. Card rates are typed in, so check them in your bank apps. Not financial advice. Pay credit cards in full.</p><button class="sm" data-reset>Reset everything</button>`;
+const NAV=[['home','Home','M3 11l9-8 9 8M5 10v10h14V10'],['nearby','Nearby','M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11zM12 12a2 2 0 100-4 2 2 0 000 4z'],['best','Best card','M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z'],['cards','Cards','M3 6h18v12H3zM3 10h18'],['more','More','M5 12h.01M12 12h.01M19 12h.01']];
+function draw(top){roll();$('#app').innerHTML=V[view]();$('#nav').innerHTML=NAV.map(([k,t,d])=>`<button data-go="${k}" ${view===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${t}</button>`).join('');keep();if(top)scrollTo(0,0)}
+addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('done'in d){S.setup=true;view='home';return draw(1)}if(d.go){view=d.go;return draw(1)}if('find'in d)return find();if(d.pick){Q.cat=d.pick;Q.shop=d.name||'';view='best';return draw(1)}if(d.cat){Q.cat=d.cat;return draw()}
+ if(d.log){const r=rank(Q).find(x=>x.id===d.log);if(!r)return;const c=d.log==='chase'?base('chase',Q).v:0,p=d.log==='chase'?1:0;S.pays+=p;S.used+=c;S.log.push({id:Date.now(),cat:Q.cat,amt:Q.amt,card:d.log,v:r.net,c,p,d:iso()});view='home';return draw(1)}
+ if(d.undo){const l=S.log.find(x=>x.id==d.undo);if(l.d.startsWith(S.m)){S.used=Math.max(0,S.used-l.c);S.pays=Math.max(0,S.pays-l.p)}S.log=S.log.filter(x=>x!==l);return draw()}
+ if(d.on){S.offers.find(o=>o.id==d.on).on=true;return draw()}if(d.del){S.offers=S.offers.filter(o=>o.id!=d.del);return draw()}
+ if(d.pay){S.pays=d.pay==='15'?Math.max(15,S.pays):Math.max(0,S.pays+ +d.pay);return draw()}
+ if('reset'in d){if(b.textContent==='Tap again to reset'){S=fresh();return draw(1)}b.textContent='Tap again to reset'}});
+addEventListener('input',e=>{const t=e.target;if(t.id==='amt')Q.amt=Math.max(0,+t.value||0);else if(t.id==='shop')Q.shop=t.value;else return;$('#res').innerHTML=results()});
+addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(d.q){Q[d.q]=t.checked;$('#res').innerHTML=results()}else if(d.card){S.off[d.card]=!t.checked;keep()}else if(d.s){S[d.s]=t.type==='checkbox'?t.checked:t.type==='number'?Math.max(0,+t.value||0):t.value;draw()}});
+addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));S.offers.push({id:Date.now(),shop:f.shop,card:f.card,pct:!!f.pct,val:+f.val||0,min:+f.min||0,cap:+f.cap||0,end:f.end,on:!!f.on});draw()});
+if(!S.setup)view='cards';draw();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
