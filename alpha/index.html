@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex"><meta name="theme-color" content="#10131b"><meta name="description" content="Your personal card rewards and cashback companion.">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <title>Money Hunters Smart Wallet</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar"><div class="brand"><div class="brand-mark">M<span>H</span></div><div><div class="brand-name">MONEY HUNTERS</div><div class="brand-sub">SMART WALLET</div></div></div><div class="top-actions"><span class="local-pill"><i></i> LOCAL</span><button class="icon-btn" id="themeBtn" aria-label="Toggle theme">☼</button></div></header>
+    <main id="main" class="main-content">
+      <section class="welcome"><div><p class="eyebrow" id="todayLabel">YOUR MONEY, WORKING SMARTER</p><h1>Good morning<span class="accent">.</span></h1><p class="muted">Your rewards, all in one place.</p></div><div class="avatar">MH</div></section>
+      <section class="hero-card"><div class="hero-top"><span class="eyebrow light">POTENTIAL REWARDS</span><span class="demo-tag">DEMO DATA</span></div><div class="hero-value" id="potentialValue">£0.00</div><div class="hero-foot"><span>Estimated across your saved offers</span><span class="hero-spark">↗</span></div><div class="hero-glow"></div></section>
+      <section class="stat-grid"><article class="stat-card"><div class="stat-icon violet">▣</div><div class="stat-label">MY CARDS</div><div class="stat-value" id="cardCount">0</div><div class="stat-note">Cards in your wallet</div></article><article class="stat-card"><div class="stat-icon green">✳</div><div class="stat-label">ACTIVE OFFERS</div><div class="stat-value" id="offerCount">0</div><div class="stat-note">Saved opportunities</div></article></section>
+      <section class="section-block"><div class="section-heading"><div><p class="eyebrow">SMART RECOMMENDATION</p><h2>Find your best card</h2></div><span class="section-icon">✦</span></div><div class="recommend-card"><div class="recommend-inputs"><label>Where are you shopping?<input id="merchantInput" value="Booking.com" placeholder="e.g. Tesco"></label><label>Purchase amount<div class="money-input"><span>£</span><input id="spendInput" type="number" min="0.01" step="0.01" value="500"></div></label><button class="primary-btn" id="compareBtn">Compare cards <span>→</span></button></div><div id="recommendations" class="recommend-results"><div class="empty-hint">Enter a shop and amount to compare your cards.</div></div></div></section>
+      <section class="section-block"><div class="section-heading"><div><p class="eyebrow">DON'T MISS OUT</p><h2>Offers to know</h2></div><button class="text-btn" data-page="offers">See all →</button></div><div id="homeOffers" class="offer-list"></div></section>
+      <section class="section-block"><div class="section-heading"><div><p class="eyebrow">KEEP TRACK</p><h2>Bonus progress</h2></div><button class="text-btn" data-page="bonuses">View all →</button></div><div id="homeBonuses" class="bonus-list"></div></section>
+      <p class="disclaimer">Rewards are estimates based on details you enter. Always check the card issuer's terms before spending.</p>
+    </main>
+    <nav class="bottom-nav" aria-label="Main navigation"><button class="nav-item active" data-page="home"><span>⌂</span>Home</button><button class="nav-item" data-page="cards"><span>▣</span>Cards</button><button class="nav-item" data-page="offers"><span>✳</span>Offers</button><button class="nav-item" data-page="bonuses"><span>◷</span>Bonuses</button><button class="nav-item" data-page="activity"><span>≋</span>Activity</button></nav>
+  </div>
+  <div id="modalRoot"></div><div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body></html>
