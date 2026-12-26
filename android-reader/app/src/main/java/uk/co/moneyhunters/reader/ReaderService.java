@@ -1,0 +1,130 @@
+package uk.co.moneyhunters.reader;
+
+import android.accessibilityservice.AccessibilityService;
+import android.accessibilityservice.AccessibilityServiceInfo;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Rect;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+/** Reads text from the apps the user chose, keeps offer fields only. It never taps, types or scrolls. */
+public class ReaderService extends AccessibilityService {
+    static ReaderService instance;
+    /** Shape of the last offer-like screen with every number hidden. Held in memory only. */
+    static String report = "", status = "Waiting for one of your apps";
+    private static final Pattern ACCOUNT_SCREEN = Pattern.compile("available balance|sort code|account number", Pattern.CASE_INSENSITIVE);
+    private static final long NEW_VISIT_MS = 2 * 60 * 1000;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final Set<String> added = new HashSet<>(), again = new HashSet<>();
+    private boolean pending, unlocked;
+    private long lastEvent;
+
+    @Override protected void onServiceConnected() { instance = this; apply(); }
+    @Override public boolean onUnbind(Intent i) { instance = null; main.removeCallbacksAndMessages(null); return false; }
+    @Override public void onInterrupt() { }
+
+    /** Android only sends screens from the packages named here. */
+    void apply() {
+        AccessibilityServiceInfo info = getServiceInfo();
+        if (info == null) return;
+        Set<String> apps = Store.apps(this);
+        info.packageNames = apps.isEmpty() ? new String[]{getPackageName()} : apps.toArray(new String[0]);
+        setServiceInfo(info);
+    }
+
+    @Override public void onAccessibilityEvent(AccessibilityEvent e) {
+        if (Store.paused(this) || e.getPackageName() == null || !Store.apps(this).contains(e.getPackageName().toString())) return;
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastEvent > NEW_VISIT_MS) { added.clear(); again.clear(); unlocked = false; }
+        lastEvent = now;
+        if (!pending) { pending = true; main.postDelayed(this::read, 500); }
+    }
+
+    private static final class Screen {
+        final List<Parser.Word> words = new ArrayList<>();
+        final StringBuilder text = new StringBuilder(), shape = new StringBuilder();
+        boolean password;
+        int count;
+    }
+
+    private void walk(AccessibilityNodeInfo n, int depth, Screen s) {
+        if (n == null || depth > 60 || s.count++ > 3000) return;
+        if (n.isPassword()) { s.password = true; return; }
+        CharSequence t = n.getText(), d = n.getContentDescription();
+        String value = t != null && t.length() > 0 ? t.toString() : d != null ? d.toString() : "";
+        // a box the user types in is never read
+        if (n.isEditable()) value = "";
+        if (n.isVisibleToUser() && !value.trim().isEmpty() && value.length() < 400) {
+            Rect r = new Rect();
+            n.getBoundsInScreen(r);
+            s.words.add(new Parser.Word(value.trim(), r.left, r.top, r.right, r.bottom));
+            s.text.append(value).append('\n');
+            String cls = String.valueOf(n.getClassName());
+            s.shape.append(depth).append(' ').append(cls.substring(cls.lastIndexOf('.') + 1)).append(' ').append(r.toShortString())
+                    .append(t != null && t.length() > 0 ? " text: " : " label: ")
+                    .append(value.replaceAll("\\S+@\\S+", "(email)").replaceAll("\\d", "#").replace("\n", " / ")).append('\n');
+        }
+        for (int i = 0; i < n.getChildCount(); i++) walk(n.getChild(i), depth + 1, s);
+    }
+
+    private void read() {
+        pending = false;
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null || root.getPackageName() == null) return;
+        String app = root.getPackageName().toString();
+        if (Store.paused(this) || !Store.apps(this).contains(app)) return;
+        Screen s = new Screen();
+        walk(root, 0, s);
+        if (s.password) { status = "Skipped a screen with a password box"; return; }
+        String all = s.text.toString(), low = all.toLowerCase(Locale.UK);
+        if (ACCOUNT_SCREEN.matcher(all).find()) { status = "Skipped a screen showing account details"; return; }
+        if (low.contains("offer") || low.contains("cashback")) report = s.shape.length() > 20000 ? s.shape.substring(0, 20000) : s.shape.toString();
+        List<Offer> found = new ArrayList<>();
+        Parser.merge(found, Parser.fromNodes(s.words, LocalDate.now()));
+        if (found.isEmpty() || !(unlocked || found.size() > 1 || low.contains("offer"))) {
+            status = "Read " + s.words.size() + " text items, no offers recognised";
+            return;
+        }
+        unlocked = true;
+        String label = app;
+        try { label = getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(app, 0)).toString(); }
+        catch (PackageManager.NameNotFoundException ignored) { }
+        for (Offer o : found) {
+            if (o.merchant == null) continue;
+            o.issuer = label;
+            o.sourcePackage = app;
+            o.sourceMethod = "ACCESSIBILITY";
+            String key = o.merchant.toLowerCase(Locale.UK) + "|" + o.rewardValue;
+            if (Store.upsert(this, o)) added.add(key);
+            else if (!added.contains(key)) again.add(key);
+        }
+        status = added.size() + " new and " + again.size() + " already saved on your last visit";
+        main.removeCallbacks(summary);
+        main.postDelayed(summary, 6000);
+    }
+
+    private final Runnable summary = () -> {
+        if (added.isEmpty() && again.isEmpty()) return;
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        nm.createNotificationChannel(new NotificationChannel("result", "Offers saved", NotificationManager.IMPORTANCE_DEFAULT));
+        PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE);
+        nm.notify(1, new Notification.Builder(this, "result").setSmallIcon(android.R.drawable.ic_menu_view)
+                .setContentTitle(added.size() + " new offers, " + again.size() + " already saved")
+                .setContentText(Store.all(this).size() + " offers in total").setContentIntent(open).setOnlyAlertOnce(true).setAutoCancel(true).build());
+    };
+}
