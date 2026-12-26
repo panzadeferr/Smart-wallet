@@ -1,0 +1,27 @@
+name: Smart Scanner test app
+on:
+  push:
+    branches: [android-scanner]
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: android-test-key }
+      - name: Test and build
+        run: |
+          set -o pipefail
+          gradle -p android-scanner :app:testDebugUnitTest :app:assembleDebug --no-daemon 2>&1 | tee build.log
+          cp android-scanner/app/build/outputs/apk/debug/app-debug.apk SmartScannerTest.apk
+      - name: Show errors
+        if: failure()
+        run: grep -E -A3 "error:|What went wrong|^e:| FAILED" build.log | head -12 | tr '\n' ' ' | sed 's/^/::error::/'
+      - uses: actions/upload-artifact@v4
+        with: { name: SmartScannerTest, path: SmartScannerTest.apk }

@@ -1,0 +1,55 @@
+package uk.co.moneyhunters.scanner;
+
+import static org.junit.Assert.*;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.Test;
+
+public class ParserTest {
+    private static final LocalDate DAY = LocalDate.of(2026, 12, 26);
+    private static Offer p(String s) { return Parser.parse(s, DAY); }
+
+    @Test public void spendAndRewardStaySeparate() {
+        Offer o = p("Spend £500, get £100 back");
+        assertEquals(500, o.minimumSpend, 0); assertEquals(100, o.rewardValue, 0); assertEquals("GBP", o.currency);
+    }
+    @Test public void thousandsWithComma() {
+        Offer o = p("Spend £1,000, get £100 back");
+        assertEquals(1000, o.minimumSpend, 0); assertEquals(100, o.rewardValue, 0);
+    }
+    @Test public void percentWithCap() {
+        Offer o = p("5% cashback up to £30");
+        assertEquals(5, o.rewardValue, 0); assertEquals(30, o.maximumReward, 0); assertEquals("Percent", o.terms);
+    }
+    @Test public void pointsAreNotPounds() {
+        Offer o = p("Earn 2 points per £1");
+        assertEquals("POINTS", o.rewardType); assertEquals(2, o.rewardValue, 0); assertNull(o.minimumSpend);
+    }
+    @Test public void missingStaysUnknown() {
+        Offer o = p("10% back at Demo Shop");
+        assertNull(o.expiryDate); assertNull(o.minimumSpend); assertEquals("UNKNOWN", o.activationRequired);
+    }
+    @Test public void dateWithoutYear() { assertEquals("31/01 (year not shown)", p("£5 off. Offer ends 31 January").expiryDate); }
+    @Test public void securityAndAlertsIgnored() {
+        assertNull(Parser.fromNotification("Your one-time passcode is 123456. Get £5 back", DAY));
+        assertNull(Parser.fromNotification("You spent £20 at Demo Shop. Balance £100", DAY));
+        assertNull(Parser.fromNotification("Dinner tonight?", DAY));
+        assertNotNull(Parser.fromNotification("New offer: 5% cashback at Demo Shop", DAY));
+    }
+
+    private static void line(List<Parser.Word> w, String text, int x, int y) {
+        for (String t : text.split(" ")) { w.add(new Parser.Word(t, x, y, x + t.length() * 20, y + 40)); x += t.length() * 20 + 14; }
+    }
+    @Test public void sideBySideCardsStayApart() {
+        List<Parser.Word> w = new ArrayList<>();
+        line(w, "Sainsbury's", 100, 300); line(w, "Morrisons", 640, 300);
+        line(w, "8% cashback", 100, 350); line(w, "10% cashback", 640, 350);
+        line(w, "In-store Online", 100, 400); line(w, "Online", 640, 400);
+        line(w, "Expires: 31 Dec 26", 100, 450); line(w, "Expires: 31 Dec 26", 640, 450);
+        List<Offer> o = Parser.fromScreen(w, DAY);
+        assertEquals(2, o.size());
+        assertEquals("Sainsbury's", o.get(0).merchant); assertEquals(8, o.get(0).rewardValue, 0); assertEquals("2026-12-31", o.get(0).expiryDate);
+        assertEquals("Morrisons", o.get(1).merchant); assertEquals(10, o.get(1).rewardValue, 0);
+    }
+}

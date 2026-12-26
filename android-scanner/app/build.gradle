@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'uk.co.moneyhunters.scanner'
+    compileSdk 34
+    defaultConfig { applicationId 'uk.co.moneyhunters.scanner.test'; minSdk 26; targetSdk 34; versionCode 1; versionName '0.1-alpha'
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation 'com.google.mlkit:text-recognition:16.0.1'   // text reader bundled in the app, works offline
+    testImplementation 'junit:junit:4.13.2'
+}
