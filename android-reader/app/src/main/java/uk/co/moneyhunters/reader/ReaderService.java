@@ -32,6 +32,7 @@ public class ReaderService extends AccessibilityService {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Set<String> added = new HashSet<>(), again = new HashSet<>();
     private boolean pending, unlocked;
+    private String reading = "";
     private long lastEvent;
 
     @Override protected void onServiceConnected() { instance = this; apply(); note("connectedAt", System.currentTimeMillis()); }
@@ -106,13 +107,24 @@ public class ReaderService extends AccessibilityService {
         count("reads");
         // a failure is shown on the check screen instead of stopping the reader silently
         try { readScreen(); }
-        catch (RuntimeException e) {
-            StackTraceElement at = e.getStackTrace().length > 0 ? e.getStackTrace()[0] : null;
-            result("Reading failed: " + e.getClass().getSimpleName() + (at == null ? "" : " at " + at.getFileName() + ":" + at.getLineNumber()));
+        catch (RuntimeException | StackOverflowError e) {
+            StringBuilder where = new StringBuilder(e.getClass().getSimpleName());
+            for (StackTraceElement at : e.getStackTrace())
+                if (at.getClassName().startsWith("uk.co.moneyhunters")) { where.append(" at ").append(at.getFileName()).append(':').append(at.getLineNumber()); break; }
+            result("Reading failed: " + where);
+            trace("FAILED " + where);
         }
     }
 
+    /** What happened on the last offer screen of each bank. Counts only, no screen text. */
+    private void trace(String s) {
+        if (reading.isEmpty()) return;
+        String time = new java.text.SimpleDateFormat("HH:mm:ss", Locale.UK).format(new java.util.Date());
+        Store.prefs(this).edit().putString("trace:" + reading, time + " " + s).apply();
+    }
+
     private void readScreen() {
+        reading = "";
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null || root.getPackageName() == null) { result("The app sent a signal, but Android gave no screen content"); return; }
         String app = root.getPackageName().toString();
@@ -125,9 +137,17 @@ public class ReaderService extends AccessibilityService {
         if (s.password) { result("Skipped a screen with a password box"); return; }
         String all = s.text.toString(), low = all.toLowerCase(Locale.UK);
         if (ACCOUNT_SCREEN.matcher(all).find()) { result("Skipped a screen showing account details"); return; }
-        if (low.contains("offer") || low.contains("cashback")) report = s.shape.length() > 20000 ? s.shape.substring(0, 20000) : s.shape.toString();
+        if (low.contains("offer") || low.contains("cashback")) {
+            report = s.shape.length() > 20000 ? s.shape.substring(0, 20000) : s.shape.toString();
+            // only offer screens with a rate on them are recorded, so other pages do not overwrite it
+            if (low.contains("% cashback") || low.contains("% back")) reading = app;
+        }
+        trace("text items " + s.words.size() + ", started reading");
         List<Offer> found = new ArrayList<>();
         Parser.merge(found, Parser.fromNodes(s.words, LocalDate.now()));
+        int withName = 0;
+        for (Offer o : found) if (o.merchant != null) withName++;
+        trace("text items " + s.words.size() + ", offers " + found.size() + ", with shop name " + withName);
         if (found.isEmpty() || !(unlocked || found.size() > 1 || low.contains("offer"))) {
             result("Read " + s.words.size() + " text items, no offers recognised");
             return;
@@ -139,15 +159,17 @@ public class ReaderService extends AccessibilityService {
         String label = app;
         try { label = getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(app, 0)).toString(); }
         catch (PackageManager.NameNotFoundException ignored) { }
+        int fresh = 0, kept = 0;
         for (Offer o : found) {
             if (o.merchant == null) continue;
             o.issuer = label;
             o.sourcePackage = app;
             o.sourceMethod = "ACCESSIBILITY";
             String key = o.merchant.toLowerCase(Locale.UK) + "|" + o.rewardValue;
-            if (Store.upsert(this, o)) added.add(key);
-            else if (!added.contains(key)) again.add(key);
+            if (Store.upsert(this, o)) { added.add(key); fresh++; }
+            else { kept++; if (!added.contains(key)) again.add(key); }
         }
+        trace("text items " + s.words.size() + ", offers " + found.size() + ", with shop name " + withName + ", new " + fresh + ", not new " + kept);
         result(added.size() + " new and " + again.size() + " already saved on your last visit");
         main.removeCallbacks(summary);
         main.postDelayed(summary, 6000);
