@@ -34,6 +34,7 @@ public class ReaderService extends AccessibilityService {
     private boolean pending, unlocked;
     private String reading = "", lastApp = "";
     private AccessibilityNodeInfo lastSource;
+    private int textSeen, retries;
     private long lastEvent;
 
     @Override protected void onServiceConnected() { instance = this; apply(); note("connectedAt", System.currentTimeMillis()); }
@@ -70,6 +71,7 @@ public class ReaderService extends AccessibilityService {
         long now = SystemClock.elapsedRealtime();
         if (now - lastEvent > NEW_VISIT_MS) { added.clear(); again.clear(); unlocked = false; }
         lastEvent = now;
+        retries = 0;
         if (!pending) { pending = true; main.postDelayed(this::read, 500); }
     }
 
@@ -110,6 +112,7 @@ public class ReaderService extends AccessibilityService {
     private void read() {
         pending = false;
         count("reads");
+        textSeen = 0;
         // a failure is shown on the check screen instead of stopping the reader silently
         try { readScreen(); }
         catch (RuntimeException | StackOverflowError e) {
@@ -118,6 +121,12 @@ public class ReaderService extends AccessibilityService {
                 if (at.getClassName().startsWith("uk.co.moneyhunters")) { where.append(" at ").append(at.getFileName()).append(':').append(at.getLineNumber()); break; }
             result("Reading failed: " + where);
             trace("FAILED " + where);
+        }
+        // some apps fill the page after telling us it changed, so look again a few times while it is still nearly empty
+        if (textSeen < 5 && retries < 6 && !pending && !Store.paused(this)) {
+            retries++;
+            pending = true;
+            main.postDelayed(this::read, 1200);
         }
     }
 
@@ -174,6 +183,7 @@ public class ReaderService extends AccessibilityService {
             } else if (active == null) result("The app sent a signal, but Android gave no screen content");
             return;
         }
+        textSeen = s.password ? 100 : s.words.size();
         count("reads:" + app);
         if (s.words.isEmpty()) count("empty:" + app);
         if (s.words.size() > Store.prefs(this).getLong("words:" + app, 0)) note("words:" + app, s.words.size());
