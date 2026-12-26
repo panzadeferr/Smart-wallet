@@ -128,6 +128,7 @@ public class MainActivity extends Activity {
                 + "\nLast saw this screen: " + when(p.getLong("aliveAt", 0))
                 + "\nReading: " + (apps.isEmpty() ? "no app chosen" : names.toString())
                 + "\nSignals from that app: " + p.getLong("events", 0) + ", last " + when(p.getLong("eventAt", 0))
+                + "\nScreens read: " + p.getLong("reads", 0)
                 + "\nLast result: " + p.getString("lastResult", "nothing yet")
                 + "\nAndroid " + Build.VERSION.RELEASE + ", " + Build.MANUFACTURER;
     }
@@ -137,7 +138,7 @@ public class MainActivity extends Activity {
         TreeMap<String, String> found = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         for (ResolveInfo r : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0))
             if (!r.activityInfo.packageName.equals(getPackageName()))
-                found.put(r.loadLabel(pm) + "  ", r.activityInfo.packageName);
+                found.put(r.loadLabel(pm) + "\n" + r.activityInfo.packageName, r.activityInfo.packageName);
         List<String> names = new ArrayList<>(found.keySet()), packages = new ArrayList<>(found.values());
         Set<String> picked = Store.apps(this);
         boolean[] ticked = new boolean[names.size()];

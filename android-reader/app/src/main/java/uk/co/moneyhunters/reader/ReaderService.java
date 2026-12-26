@@ -96,6 +96,16 @@ public class ReaderService extends AccessibilityService {
 
     private void read() {
         pending = false;
+        count("reads");
+        // a failure is shown on the check screen instead of stopping the reader silently
+        try { readScreen(); }
+        catch (RuntimeException e) {
+            StackTraceElement at = e.getStackTrace().length > 0 ? e.getStackTrace()[0] : null;
+            result("Reading failed: " + e.getClass().getSimpleName() + (at == null ? "" : " at " + at.getFileName() + ":" + at.getLineNumber()));
+        }
+    }
+
+    private void readScreen() {
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null || root.getPackageName() == null) { result("The app sent a signal, but Android gave no screen content"); return; }
         String app = root.getPackageName().toString();
