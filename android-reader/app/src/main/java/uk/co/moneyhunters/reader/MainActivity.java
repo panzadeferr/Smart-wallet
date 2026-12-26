@@ -97,6 +97,7 @@ public class MainActivity extends Activity {
             String value = o.rewardValue % 1 == 0 ? String.valueOf(o.rewardValue.intValue()) : String.valueOf(o.rewardValue);
             String reward = o.terms != null && o.terms.startsWith("Percent") ? value + "%" : ("GBP".equals(o.currency) ? "£" : "") + value;
             long days = (System.currentTimeMillis() - o.updatedAt) / 86400000L;
+            if (o.terms != null && o.terms.contains("up to")) reward = "up to " + reward;
             text(o.merchant + "  " + reward + " " + o.rewardType.toLowerCase(Locale.UK).replace('_', ' ')
                     + "\n" + o.issuer + (o.expiryDate == null ? " · end date not seen" : " · ends " + o.expiryDate)
                     + " · " + (days == 0 ? "seen today" : "last seen " + days + " days ago"), 15, ink)

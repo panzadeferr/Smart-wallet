@@ -159,8 +159,7 @@ public final class Parser {
     public static List<Offer> fromNodes(List<Word> nodes, LocalDate today) {
         List<Offer> found = new ArrayList<>();
         List<Seg> lines = new ArrayList<>();
-        for (Word raw : nodes) {
-            Word n = new Word(clean(raw.t), raw.x0, raw.y0, raw.x1, raw.y1);
+        for (Word n : rateFirstCards(nodes, today, found)) {
             String name = hasReward(n.t) ? cardName(n.t) : null;
             Offer o = name == null ? null : parse(n.t, today);
             if (o == null) lines.add(new Seg(n));
@@ -170,6 +169,31 @@ public final class Parser {
         found.addAll(fromSegments(lines, today));
         for (Offer o : found) o.merchant = shopName(o.merchant);
         return found;
+    }
+
+    /**
+     * Shop pages that put the rate first: "5% Cashback - see terms", then the shop or its logo, then the rate again
+     * followed by "Save". Takes those cards out into found and returns everything else, with its text cleaned.
+     */
+    private static List<Word> rateFirstCards(List<Word> nodes, LocalDate today, List<Offer> found) {
+        List<Word> list = new ArrayList<>();
+        for (Word raw : nodes) list.add(new Word(clean(raw.t).replaceAll("\\s+", " ").trim(), raw.x0, raw.y0, raw.x1, raw.y1));
+        boolean[] used = new boolean[list.size()];
+        for (int i = 1; i < list.size(); i++) {
+            String end = list.get(i).t;
+            if (!end.matches("(?i).* save") || !hasReward(end) || used[i - 1]) continue;
+            String rate = end.substring(0, end.length() - 5).trim(), name = list.get(i - 1).t.replaceFirst("(?i) logo$", "");
+            if (hasReward(name) || name.length() < 2 || name.length() > 40) continue;
+            Offer o = parse(rate, today);
+            if (o == null) continue;
+            o.merchant = name;
+            found.add(o);
+            used[i] = used[i - 1] = true;
+            if (i >= 2 && list.get(i - 2).t.equalsIgnoreCase(rate)) used[i - 2] = true;
+        }
+        List<Word> rest = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) if (!used[i]) rest.add(list.get(i));
+        return rest;
     }
 
     /** Banks mix in look-alike spaces and invisible marks, which would stop the rules matching. */

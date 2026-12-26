@@ -100,4 +100,14 @@ public class ParserTest {
         assertEquals("Other Shop", o.get(1).merchant);
         assertNull(o.get(2).merchant);
     }
+
+    @Test public void rateBeforeShopName() {
+        String[] lines = {"Featured offers", "All Sports & Outdoors offers", "3.4% Cashback \u2011 see terms", "Chelsea Megastore", "3.4% Cashback \u2011 see terms Save", "Up to 5.1% Cashback \u2011 see terms", "Kitbag", "Up to 5.1% Cashback \u2011 see terms Save", "15% off At Under Armour", "Under Armour logo", "15% off At Under Armour Save", "last chance", "Grab a bargain today at Fanatics", "Fanatics", "Grab a bargain today at Fanatics Save", "Card-linked offer", "Get 2% cashback \u2011 see terms", "eBay logo", "Get 2% cashback \u2011 see terms Save"};
+        List<Parser.Word> w = new ArrayList<>();
+        for (int i = 0; i < lines.length; i++) w.add(new Parser.Word(lines[i], 40, 200 + i * 60, 900, 250 + i * 60));
+        List<Offer> o = Parser.fromNodes(w, DAY);
+        StringBuilder got = new StringBuilder();
+        for (Offer x : o) got.append(x.merchant).append('=').append(x.rewardValue).append(';');
+        assertEquals("Chelsea Megastore=3.4;Kitbag=5.1;Under Armour=15.0;eBay=2.0;", got.toString());
+    }
 }
