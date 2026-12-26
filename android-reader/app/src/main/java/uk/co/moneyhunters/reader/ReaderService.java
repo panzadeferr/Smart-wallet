@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
 public class ReaderService extends AccessibilityService {
     static ReaderService instance;
     /** Shape of the last offer-like screen with every number hidden. Held in memory only. */
-    static String report = "", status = "Waiting for one of your apps";
+    static String report = "", status = "";
     private static final Pattern ACCOUNT_SCREEN = Pattern.compile("available balance|sort code|account number", Pattern.CASE_INSENSITIVE);
     private static final long NEW_VISIT_MS = 2 * 60 * 1000;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -34,7 +34,12 @@ public class ReaderService extends AccessibilityService {
     private boolean pending, unlocked;
     private long lastEvent;
 
-    @Override protected void onServiceConnected() { instance = this; apply(); }
+    @Override protected void onServiceConnected() { instance = this; apply(); note("connectedAt", System.currentTimeMillis()); }
+
+    /** Counts and short results for the check screen. Saved, so they survive the phone closing the app. No screen text. */
+    private void note(String key, long value) { Store.prefs(this).edit().putLong(key, value).apply(); }
+    private void count(String key) { note(key, Store.prefs(this).getLong(key, 0) + 1); }
+    private void result(String s) { status = s; Store.prefs(this).edit().putString("lastResult", s).apply(); }
     @Override public boolean onUnbind(Intent i) { instance = null; main.removeCallbacksAndMessages(null); return false; }
     @Override public void onInterrupt() { }
 
@@ -43,12 +48,19 @@ public class ReaderService extends AccessibilityService {
         AccessibilityServiceInfo info = getServiceInfo();
         if (info == null) return;
         Set<String> apps = Store.apps(this);
-        info.packageNames = apps.isEmpty() ? new String[]{getPackageName()} : apps.toArray(new String[0]);
+        // our own screen is included only to prove the reader is running
+        Set<String> wanted = new HashSet<>(apps);
+        wanted.add(getPackageName());
+        info.packageNames = wanted.toArray(new String[0]);
         setServiceInfo(info);
     }
 
     @Override public void onAccessibilityEvent(AccessibilityEvent e) {
-        if (Store.paused(this) || e.getPackageName() == null || !Store.apps(this).contains(e.getPackageName().toString())) return;
+        if (e.getPackageName() == null) return;
+        if (getPackageName().contentEquals(e.getPackageName())) { note("aliveAt", System.currentTimeMillis()); return; }
+        if (Store.paused(this) || !Store.apps(this).contains(e.getPackageName().toString())) return;
+        count("events");
+        note("eventAt", System.currentTimeMillis());
         long now = SystemClock.elapsedRealtime();
         if (now - lastEvent > NEW_VISIT_MS) { added.clear(); again.clear(); unlocked = false; }
         lastEvent = now;
@@ -85,19 +97,20 @@ public class ReaderService extends AccessibilityService {
     private void read() {
         pending = false;
         AccessibilityNodeInfo root = getRootInActiveWindow();
-        if (root == null || root.getPackageName() == null) return;
+        if (root == null || root.getPackageName() == null) { result("The app sent a signal, but Android gave no screen content"); return; }
         String app = root.getPackageName().toString();
-        if (Store.paused(this) || !Store.apps(this).contains(app)) return;
+        if (Store.paused(this)) return;
+        if (!Store.apps(this).contains(app)) { if (!app.equals(getPackageName())) result("Another window was in front when reading"); return; }
         Screen s = new Screen();
         walk(root, 0, s);
-        if (s.password) { status = "Skipped a screen with a password box"; return; }
+        if (s.password) { result("Skipped a screen with a password box"); return; }
         String all = s.text.toString(), low = all.toLowerCase(Locale.UK);
-        if (ACCOUNT_SCREEN.matcher(all).find()) { status = "Skipped a screen showing account details"; return; }
+        if (ACCOUNT_SCREEN.matcher(all).find()) { result("Skipped a screen showing account details"); return; }
         if (low.contains("offer") || low.contains("cashback")) report = s.shape.length() > 20000 ? s.shape.substring(0, 20000) : s.shape.toString();
         List<Offer> found = new ArrayList<>();
         Parser.merge(found, Parser.fromNodes(s.words, LocalDate.now()));
         if (found.isEmpty() || !(unlocked || found.size() > 1 || low.contains("offer"))) {
-            status = "Read " + s.words.size() + " text items, no offers recognised";
+            result("Read " + s.words.size() + " text items, no offers recognised");
             return;
         }
         unlocked = true;
@@ -113,7 +126,7 @@ public class ReaderService extends AccessibilityService {
             if (Store.upsert(this, o)) added.add(key);
             else if (!added.contains(key)) again.add(key);
         }
-        status = added.size() + " new and " + again.size() + " already saved on your last visit";
+        result(added.size() + " new and " + again.size() + " already saved on your last visit");
         main.removeCallbacks(summary);
         main.postDelayed(summary, 6000);
     }

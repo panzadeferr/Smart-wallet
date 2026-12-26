@@ -74,7 +74,9 @@ public class MainActivity extends Activity {
         boolean on = on(), paused = Store.paused(this);
         text("Smart Reader", 28, ink);
         text(paused ? "Paused" : !on ? "Permission off" : apps.isEmpty() ? "Choose an app" : "Ready. Open your app and its offers page.", 18, accent);
-        if (on && !paused) text(ReaderService.status, 14, soft);
+        text("Check", 20, ink);
+        text(check(apps, on), 14, soft);
+        button("Refresh check", this::draw);
         button(apps.isEmpty() ? "1. Choose apps to read" : "Apps to read (" + apps.size() + ")", this::choose);
         button(on ? "Permission is on. Open settings" : "2. Turn on the reading permission", this::permission);
         button(paused ? "Resume" : "Pause", () -> {
@@ -106,6 +108,28 @@ public class MainActivity extends Activity {
                     if (ReaderService.instance != null) ReaderService.instance.apply();
                     draw();
                 }).setNegativeButton("Cancel", null).show());
+    }
+
+    private String when(long at) {
+        if (at == 0) return "never";
+        return new java.text.SimpleDateFormat("HH:mm:ss", Locale.UK).format(new java.util.Date(at));
+    }
+
+    private String check(Set<String> apps, boolean on) {
+        android.content.SharedPreferences p = Store.prefs(this);
+        StringBuilder names = new StringBuilder();
+        for (String a : apps) {
+            try { names.append(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(a, 0))); }
+            catch (PackageManager.NameNotFoundException e) { names.append("?"); }
+            names.append(" (").append(a).append(") ");
+        }
+        return "Permission: " + (on ? "on" : "off")
+                + "\nReader running now: " + (ReaderService.instance != null ? "yes" : "NO")
+                + "\nLast saw this screen: " + when(p.getLong("aliveAt", 0))
+                + "\nReading: " + (apps.isEmpty() ? "no app chosen" : names.toString())
+                + "\nSignals from that app: " + p.getLong("events", 0) + ", last " + when(p.getLong("eventAt", 0))
+                + "\nLast result: " + p.getString("lastResult", "nothing yet")
+                + "\nAndroid " + Build.VERSION.RELEASE + ", " + Build.MANUFACTURER;
     }
 
     private void choose() {
