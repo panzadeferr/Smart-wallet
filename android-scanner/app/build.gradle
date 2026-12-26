@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
     namespace 'uk.co.moneyhunters.scanner'
     compileSdk 34
-    defaultConfig { applicationId 'uk.co.moneyhunters.scanner.test'; minSdk 26; targetSdk 34; versionCode 1; versionName '0.1-alpha'
+    defaultConfig { applicationId 'uk.co.moneyhunters.scanner.test'; minSdk 26; targetSdk 34; versionCode 2; versionName '0.2-alpha'
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

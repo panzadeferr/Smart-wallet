@@ -52,4 +52,18 @@ public class ParserTest {
         assertEquals("Sainsbury's", o.get(0).merchant); assertEquals(8, o.get(0).rewardValue, 0); assertEquals("2026-12-31", o.get(0).expiryDate);
         assertEquals("Morrisons", o.get(1).merchant); assertEquals(10, o.get(1).rewardValue, 0);
     }
+
+    @Test public void scrollingKeepsEachOfferOnce() {
+        List<Offer> seen = new ArrayList<>();
+        Offer cut = p("8% cashback"); cut.merchant = "Demo Shop";
+        Offer whole = p("8% cashback Expires: 31 Dec 26"); whole.merchant = "Demo Shop";
+        Offer other = p("5% cashback Expires: 31 Dec 26"); other.merchant = "Demo Shop";
+        Offer nameless = p("8% cashback");
+        nameless.merchant = null;
+        Parser.merge(seen, java.util.Arrays.asList(cut, nameless));
+        Parser.merge(seen, java.util.Arrays.asList(whole, other));
+        Parser.merge(seen, java.util.Arrays.asList(whole));
+        assertEquals(2, seen.size());
+        assertEquals("2026-12-31", seen.get(0).expiryDate);
+    }
 }

@@ -178,4 +178,23 @@ public final class Parser {
         }
         return found;
     }
+
+    /** Adds what one frame showed to what earlier frames showed, so an offer seen twice is kept once, in its fullest form. */
+    public static void merge(List<Offer> seen, List<Offer> frame) {
+        for (Offer o : frame) {
+            // a card cut off at the screen edge has no name or date yet; the next frame shows it whole
+            if (o.merchant == null && o.expiryDate == null) continue;
+            Offer match = null;
+            for (Offer x : seen) {
+                if (x.rewardType.equals(o.rewardType) && x.rewardValue.equals(o.rewardValue) && x.merchant != null
+                        && x.merchant.equalsIgnoreCase(o.merchant)
+                        && (x.expiryDate == null || o.expiryDate == null || x.expiryDate.equals(o.expiryDate))) { match = x; break; }
+            }
+            if (match == null) { seen.add(o); continue; }
+            if (match.expiryDate == null) match.expiryDate = o.expiryDate;
+            if (match.minimumSpend == null) match.minimumSpend = o.minimumSpend;
+            if (match.maximumReward == null) match.maximumReward = o.maximumReward;
+            match.confidence = Math.max(match.confidence, o.confidence);
+        }
+    }
 }

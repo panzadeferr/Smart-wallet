@@ -36,6 +36,8 @@ public class MainActivity extends Activity {
     private static final String[] TABS = {"Home", "Scan", "Offers", "Privacy"};
     private static final String[] FILTERS = {"Needs review", "Confirmed", "Expired", "Archived", "Duplicates"};
     private static final int CAPTURE = 7;
+    static volatile boolean visible;
+    static Runnable onSaved;
     private int tab, filter;
     private Offer editing;
     private boolean choosingApps;
@@ -49,7 +51,16 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1);
     }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); tab = i.getIntExtra("tab", tab); editing = null; choosingApps = false; }
-    @Override protected void onResume() { super.onResume(); draw(); }
+    @Override protected void onResume() {
+        super.onResume();
+        visible = true;
+        onSaved = () -> { if (visible && editing == null && !choosingApps) draw(); };
+        // coming back after scrolling ends the scan
+        if (ScanService.running && ScanService.leftApp) startService(new Intent(this, ScanService.class).setAction("stop"));
+        draw();
+    }
+    @Override protected void onPause() { visible = false; super.onPause(); }
+    @Override protected void onStop() { if (ScanService.running) ScanService.leftApp = true; super.onStop(); }
     @Override public void onBackPressed() {
         if (editing != null || choosingApps) { editing = null; choosingApps = false; draw(); }
         else if (tab != 0) { tab = 0; draw(); }
@@ -204,7 +215,7 @@ public class MainActivity extends Activity {
 
     private void scan() {
         title("Scan an offer");
-        text("1. Tap Start scan and agree to Android's screen question.\n2. You have 8 seconds to open your offers page. Do not open the notification panel.\n3. One picture is read on your phone, then deleted.");
+        text("1. Tap Start scan and agree to Android's screen question.\n2. Open your offers and scroll down slowly. Do not open the notification panel.\n3. Come back to Smart Scanner to stop and save. It also stops after 3 minutes.\n\nPictures are read on your phone, then deleted.");
         text("Show only the offers. Everything visible is read, so avoid screens with balances or card numbers.");
         button("Start scan", true, () -> {
             if (paused()) { say("Scanning is paused"); return; }
