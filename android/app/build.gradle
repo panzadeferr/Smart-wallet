@@ -1,0 +1,7 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'uk.co.moneyhunters.wallet'
+    compileSdk 34
+    defaultConfig { applicationId 'uk.co.moneyhunters.wallet.test'; minSdk 26; targetSdk 34; versionCode 1; versionName '0.1-test' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
