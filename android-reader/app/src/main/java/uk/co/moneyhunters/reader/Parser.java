@@ -159,7 +159,8 @@ public final class Parser {
     public static List<Offer> fromNodes(List<Word> nodes, LocalDate today) {
         List<Offer> found = new ArrayList<>();
         List<Seg> lines = new ArrayList<>();
-        for (Word n : nodes) {
+        for (Word raw : nodes) {
+            Word n = new Word(clean(raw.t), raw.x0, raw.y0, raw.x1, raw.y1);
             String name = hasReward(n.t) ? cardName(n.t) : null;
             Offer o = name == null ? null : parse(n.t, today);
             if (o == null) lines.add(new Seg(n));
@@ -167,7 +168,23 @@ public final class Parser {
         }
         lines.sort((a, b) -> a.y0 - b.y0);
         found.addAll(fromSegments(lines, today));
+        for (Offer o : found) o.merchant = shopName(o.merchant);
         return found;
+    }
+
+    /** Banks mix in look-alike spaces and invisible marks, which would stop the rules matching. */
+    static String clean(String t) {
+        return java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFKC)
+                .replaceAll("[\\u00ad\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u2064\\ufeff]", "")
+                .replaceAll("[\\u2010-\\u2015\\u2212]", "-")
+                .replaceAll("\\p{Zs}", " ");
+    }
+
+    /** Drops labels that sit in front of a name, and page headings that are not shops. */
+    private static String shopName(String name) {
+        if (name == null) return null;
+        String n = name.replaceFirst("(?i)^(must use link|new)\\s+", "").trim();
+        return n.matches("(?i)back|close|offers?|offer details|discover offers.*|activated offers.*|help.*|skip to .*") ? null : n;
     }
 
     private static String cardName(String text) {

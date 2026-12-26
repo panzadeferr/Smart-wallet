@@ -74,6 +74,13 @@ public class ReaderService extends AccessibilityService {
         int count;
     }
 
+    private static String visible(String t) {
+        StringBuilder out = new StringBuilder();
+        for (char c : t.toCharArray())
+            if (c < 127 || c == '£') out.append(c); else out.append(String.format(Locale.UK, "{%04x}", (int) c));
+        return out.toString();
+    }
+
     private void walk(AccessibilityNodeInfo n, int depth, Screen s) {
         if (n == null || depth > 60 || s.count++ > 3000) return;
         if (n.isPassword()) { s.password = true; return; }
@@ -89,7 +96,7 @@ public class ReaderService extends AccessibilityService {
             String cls = String.valueOf(n.getClassName());
             s.shape.append(depth).append(' ').append(cls.substring(cls.lastIndexOf('.') + 1)).append(' ').append(r.toShortString())
                     .append(t != null && t.length() > 0 ? " text: " : " label: ")
-                    .append(value.replaceAll("\\S+@\\S+", "(email)").replaceAll("\\d", "#").replace("\n", " / ")).append('\n');
+                    .append(visible(value.replaceAll("\\S+@\\S+", "(email)").replaceAll("\\d", "#").replace("\n", " / "))).append('\n');
         }
         for (int i = 0; i < n.getChildCount(); i++) walk(n.getChild(i), depth + 1, s);
     }
@@ -113,6 +120,8 @@ public class ReaderService extends AccessibilityService {
         if (!Store.apps(this).contains(app)) { if (!app.equals(getPackageName())) result("Another window was in front when reading"); return; }
         Screen s = new Screen();
         walk(root, 0, s);
+        // an empty screen is usually one that is still loading or closing: keep the last useful result
+        if (!s.password && s.words.isEmpty()) return;
         if (s.password) { result("Skipped a screen with a password box"); return; }
         String all = s.text.toString(), low = all.toLowerCase(Locale.UK);
         if (ACCOUNT_SCREEN.matcher(all).find()) { result("Skipped a screen showing account details"); return; }
@@ -124,6 +133,9 @@ public class ReaderService extends AccessibilityService {
             return;
         }
         unlocked = true;
+        int named = 0;
+        for (Offer o : found) if (o.merchant != null) named++;
+        if (named > Store.prefs(this).getLong("most:" + app, 0)) note("most:" + app, named);
         String label = app;
         try { label = getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(app, 0)).toString(); }
         catch (PackageManager.NameNotFoundException ignored) { }

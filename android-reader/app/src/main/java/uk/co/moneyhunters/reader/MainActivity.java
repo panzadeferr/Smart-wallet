@@ -85,10 +85,15 @@ public class MainActivity extends Activity {
         });
 
         List<Offer> offers = Store.all(this);
-        offers.sort((a, b) -> Double.compare(b.rewardValue, a.rewardValue));
+        offers.sort((a, b) -> !a.issuer.equals(b.issuer) ? a.issuer.compareTo(b.issuer) : Double.compare(b.rewardValue, a.rewardValue));
+        TreeMap<String, Integer> banks = new TreeMap<>();
+        for (Offer o : offers) banks.merge(o.issuer, 1, Integer::sum);
         text("Saved offers (" + offers.size() + ")", 20, ink);
         if (offers.isEmpty()) text("Nothing yet.", 15, soft);
+        for (java.util.Map.Entry<String, Integer> bank : banks.entrySet()) text(bank.getKey() + ": " + bank.getValue(), 16, accent);
+        String group = "";
         for (Offer o : offers) {
+            if (!o.issuer.equals(group)) { group = o.issuer; text(group, 18, accent); }
             String value = o.rewardValue % 1 == 0 ? String.valueOf(o.rewardValue.intValue()) : String.valueOf(o.rewardValue);
             String reward = o.terms != null && o.terms.startsWith("Percent") ? value + "%" : ("GBP".equals(o.currency) ? "£" : "") + value;
             long days = (System.currentTimeMillis() - o.updatedAt) / 86400000L;
@@ -121,7 +126,7 @@ public class MainActivity extends Activity {
         for (String a : apps) {
             try { names.append(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(a, 0))); }
             catch (PackageManager.NameNotFoundException e) { names.append("?"); }
-            names.append(" (").append(a).append(") ");
+            names.append(" (").append(a).append("), most offers seen on one screen: ").append(p.getLong("most:" + a, 0)).append("\n");
         }
         return "Permission: " + (on ? "on" : "off")
                 + "\nReader running now: " + (ReaderService.instance != null ? "yes" : "NO")

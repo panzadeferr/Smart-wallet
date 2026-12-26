@@ -86,4 +86,18 @@ public class ParserTest {
         assertEquals(2, o.size());
         assertEquals("Demo Shop", o.get(0).merchant); assertEquals("Other Shop", o.get(1).merchant);
     }
+
+    @Test public void specialSpacesAndHeadings() {
+        List<Parser.Word> w = new ArrayList<>();
+        w.add(new Parser.Word("Demo\u00a0Shop", 312, 461, 500, 530));
+        w.add(new Parser.Word("10%\u00a0cash\u200bback", 312, 530, 674, 604));
+        w.add(new Parser.Word("Must use link Other Shop", 312, 787, 700, 856));
+        w.add(new Parser.Word("5% cashback", 312, 856, 674, 930));
+        w.add(new Parser.Word("Back", 48, 1200, 200, 1270));
+        w.add(new Parser.Word("3% cashback", 48, 1270, 674, 1340));
+        List<Offer> o = Parser.fromNodes(w, DAY);
+        assertEquals("Demo Shop", o.get(0).merchant); assertEquals(10, o.get(0).rewardValue, 0);
+        assertEquals("Other Shop", o.get(1).merchant);
+        assertNull(o.get(2).merchant);
+    }
 }
