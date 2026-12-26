@@ -127,6 +127,9 @@ public class MainActivity extends Activity {
             try { names.append(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(a, 0))); }
             catch (PackageManager.NameNotFoundException e) { names.append("?"); }
             names.append(" (").append(a).append("), most offers seen on one screen: ").append(p.getLong("most:" + a, 0))
+                    .append("\nSignals ").append(p.getLong("sig:" + a, 0)).append(", read ").append(p.getLong("reads:" + a, 0))
+                    .append(", empty ").append(p.getLong("empty:" + a, 0)).append(", most text ").append(p.getLong("words:" + a, 0))
+                    .append("\nOther window in front: ").append(p.getString("front:" + a, "no"))
                     .append("\nLast offer screen: ").append(p.getString("trace:" + a, "none recorded")).append("\n");
         }
         return "Permission: " + (on ? "on" : "off")

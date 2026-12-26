@@ -32,7 +32,8 @@ public class ReaderService extends AccessibilityService {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Set<String> added = new HashSet<>(), again = new HashSet<>();
     private boolean pending, unlocked;
-    private String reading = "";
+    private String reading = "", lastApp = "";
+    private AccessibilityNodeInfo lastSource;
     private long lastEvent;
 
     @Override protected void onServiceConnected() { instance = this; apply(); note("connectedAt", System.currentTimeMillis()); }
@@ -61,6 +62,10 @@ public class ReaderService extends AccessibilityService {
         if (getPackageName().contentEquals(e.getPackageName())) { note("aliveAt", System.currentTimeMillis()); return; }
         if (Store.paused(this) || !Store.apps(this).contains(e.getPackageName().toString())) return;
         count("events");
+        lastApp = e.getPackageName().toString();
+        count("sig:" + lastApp);
+        AccessibilityNodeInfo source = e.getSource();
+        if (source != null) lastSource = source;
         note("eventAt", System.currentTimeMillis());
         long now = SystemClock.elapsedRealtime();
         if (now - lastEvent > NEW_VISIT_MS) { added.clear(); again.clear(); unlocked = false; }
@@ -123,15 +128,55 @@ public class ReaderService extends AccessibilityService {
         Store.prefs(this).edit().putString("trace:" + reading, time + " " + s).apply();
     }
 
+    private boolean chosen(AccessibilityNodeInfo n, Set<String> apps) {
+        return n != null && n.getPackageName() != null && apps.contains(n.getPackageName().toString());
+    }
+
+    /**
+     * The screen can be asked for in three ways and some apps answer only some of them: the active window, the list
+     * of windows, and the part that just changed. Only chosen apps are ever walked; the fullest answer wins.
+     */
     private void readScreen() {
         reading = "";
-        AccessibilityNodeInfo root = getRootInActiveWindow();
-        if (root == null || root.getPackageName() == null) { result("The app sent a signal, but Android gave no screen content"); return; }
-        String app = root.getPackageName().toString();
         if (Store.paused(this)) return;
-        if (!Store.apps(this).contains(app)) { if (!app.equals(getPackageName())) result("Another window was in front when reading"); return; }
-        Screen s = new Screen();
-        walk(root, 0, s);
+        if (android.os.Build.VERSION.SDK_INT >= 33) clearCache();
+        Set<String> apps = Store.apps(this);
+        List<AccessibilityNodeInfo> roots = new ArrayList<>();
+        AccessibilityNodeInfo active = getRootInActiveWindow();
+        if (chosen(active, apps)) roots.add(active);
+        for (android.view.accessibility.AccessibilityWindowInfo w : getWindows()) {
+            AccessibilityNodeInfo r = w.getRoot();
+            if (chosen(r, apps)) roots.add(r);
+        }
+        AccessibilityNodeInfo top = lastSource;
+        if (chosen(top, apps) && top.refresh()) {
+            for (int up = 0; up < 80; up++) {
+                AccessibilityNodeInfo parent = top.getParent();
+                if (!chosen(parent, apps)) break;
+                top = parent;
+            }
+            roots.add(top);
+        }
+        Screen s = null;
+        String app = "";
+        for (AccessibilityNodeInfo root : roots) {
+            Screen next = new Screen();
+            walk(root, 0, next);
+            if (s == null || next.password || (!s.password && next.words.size() > s.words.size())) {
+                s = next;
+                app = root.getPackageName().toString();
+            }
+        }
+        if (s == null) {
+            if (active != null && active.getPackageName() != null && !getPackageName().contentEquals(active.getPackageName())) {
+                result("Another window was in front when reading");
+                Store.prefs(this).edit().putString("front:" + lastApp, active.getPackageName().toString()).apply();
+            } else if (active == null) result("The app sent a signal, but Android gave no screen content");
+            return;
+        }
+        count("reads:" + app);
+        if (s.words.isEmpty()) count("empty:" + app);
+        if (s.words.size() > Store.prefs(this).getLong("words:" + app, 0)) note("words:" + app, s.words.size());
         // an empty screen is usually one that is still loading or closing: keep the last useful result
         if (!s.password && s.words.isEmpty()) return;
         if (s.password) { result("Skipped a screen with a password box"); return; }
