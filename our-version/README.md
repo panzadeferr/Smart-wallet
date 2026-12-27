@@ -1,30 +1,29 @@
-# Money Hunters Smart Wallet — Merge Preview
+# Money Hunters Smart Wallet — Alpha 0.2
 
-This folder is a separate prototype and does not replace the original Claude version at the repository root.
+This is the ChatGPT-built PWA prototype in `our-version/`. It is kept separate from the Claude prototype at the repository root.
 
 ## Open
 https://panzadeferr.github.io/Smart-wallet/our-version/
 
-## Features in this preview
-- Mobile-first dark and light themes
-- Dashboard and sample card wallet
-- Nearby offers demonstration
-- Best-card comparison against manually configured sample offers
-- Travel & Shopping offers
-- Spending bonus tracker
-- Scripted AI assistant demonstration
-- Insights, transaction history and refund toggles
-- Browser-local persistence and basic offline shell
+## Alpha 0.2 features
+- Mobile-first dark and light appearance
+- Provider-only card wallet setup (no card numbers, expiry dates or CVVs)
+- Privacy-first Money Health placeholders: no invented balances or payment settings
+- Local offer vault with manual text import and deletion
+- Discover offers with source and verification labels
+- The Smarter Move purchase checklist and local offer matching
+- Card Finder entry point and comparison criteria
+- Local browser storage, JSON export, reset and delete controls
+- Installable PWA shell with updated offline cache
 
-## Important
-All card rewards and offers in this preview are illustrative demonstration data. They are not verified live benefits. The assistant is scripted, nearby shops are sample data, and no bank accounts are connected. Data is stored in this browser only.
+## Important limitations
+- No bank accounts or Open Banking providers are connected.
+- No credit bureau, Awin or impact.com integration is active.
+- Balances, credit limits, utilisation, due dates and auto-pay are not available yet.
+- Offer records entered by the user are unverified until checked against original terms.
+- No card applications, payments or transactions are initiated.
+- All sample offers are illustrative, not live benefits.
+- This is a personal-use prototype, not a public financial service.
 
-
-## Smart Scanner Android prototype
-
-The Android scanner is specified separately so it can be built and tested without changing this PWA:
-
-- [Smart Scanner Alpha 0.1 specification](SMART-SCANNER-ALPHA-0.1-SPEC.md)
-- [Independent AI build prompt](SMART-SCANNER-INDEPENDENT-AI-BUILD-PROMPT.md)
-
-The scanner is a separate native Android project, not part of this browser PWA. Its hybrid design uses user-authorised notification filtering and user-initiated screen scanning. It does not collect bank credentials.
+## Smart Scanner
+The native Android Smart Scanner remains a separate project/specification. It is not silently enabled by this PWA and must not collect bank credentials or payment-card security details.
