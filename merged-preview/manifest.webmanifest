@@ -1,0 +1,17 @@
+{
+  "name": "Money Hunters Smart Wallet — Merged Preview 0.1",
+  "short_name": "Smart Wallet",
+  "description": "Merged prototype: card reward engine, local offer vault and privacy-first design.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1017",
+  "theme_color": "#10131b",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
