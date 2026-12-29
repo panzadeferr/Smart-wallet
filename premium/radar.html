@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0e13">
+<meta name="description" content="Money Hunters Smart Wallet: which card before you pay. Local, private, no bank logins.">
+<title>Money Hunters Smart Wallet · Radar</title>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700&f[]=gambetta@500,600&display=swap">
+<style>
+:root{--bg:#0b0e13;--panel:#11151c;--soft:#171c24;--line:#232a35;--ink:#f0ebdf;--mut:#8b95a2;--em:#2fbd8f;--em-ink:#04231a;--amber:#d9a441;--amberbg:#2f2712;--danger:#e06a5a;--shadow:0 22px 46px -18px rgba(0,0,0,.6);color-scheme:dark}
+html.light{--bg:#f4f1e9;--panel:#ffffff;--soft:#edeadd;--line:#dcd5c5;--ink:#17150f;--mut:#6f6a5d;--em:#0c7a57;--em-ink:#ffffff;--amber:#8a5a00;--amberbg:#f3e7c9;--danger:#b3402f;--shadow:0 18px 40px -20px rgba(23,21,15,.22);color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Satoshi,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 44% at 50% -6%,rgba(47,189,143,.075),transparent 62%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="220" height="220" filter="url(%23n)"/></svg>')}
+.serif,.num{font-family:Gambetta,Georgia,"Times New Roman",serif}
+.num{font-variant-numeric:tabular-nums;font-weight:600}
+#app{max-width:460px;margin:0 auto;padding:6px 22px 122px}
+.mast{max-width:460px;margin:0 auto;padding:18px 22px 12px;display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;gap:11px;align-items:center}
+.brand b{display:block;font-size:12px;letter-spacing:.24em;font-weight:700}
+.brand small{display:block;font-size:9px;letter-spacing:.32em;color:var(--mut);margin-top:2px}
+.iconbtn{width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none}
+.label{font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+.sec{border-top:1px solid var(--line);margin-top:28px;padding-top:18px}
+h1{font-family:Gambetta,Georgia,serif;font-size:27px;font-weight:600;margin:8px 0 0;letter-spacing:-.01em}
+h2{font-size:15px;font-weight:600;margin:0}
+p{margin:6px 0}
+.mut{color:var(--mut);font-size:13px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 12px;margin-top:6px;color:var(--ink);font:inherit}
+textarea{min-height:88px;padding:10px 12px}
+label{display:block;margin-top:12px;font-size:12.5px;color:var(--mut)}
+.underline{border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;font-family:Gambetta,Georgia,serif;font-size:20px;padding:8px 0}
+.underline::placeholder{color:var(--mut);opacity:.75}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.go{display:block;width:100%;min-height:48px;border-radius:12px;background:var(--em);color:var(--em-ink);font-weight:700;text-align:center;margin-top:14px}
+.ghost{display:block;width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);color:var(--ink);text-align:center;font-weight:600;margin-top:10px;background:var(--panel)}
+.link{display:inline-block;color:var(--em);font-weight:700;font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.note{padding:12px 14px;border-radius:12px;background:var(--soft);font-size:13px;margin-top:12px}
+.warn{background:var(--amberbg)}
+.stamp{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line);border-radius:3px;padding:3px 8px;white-space:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-top:12px;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:12.5px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{height:6px;border-radius:999px;background:var(--soft);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--em)}
+.dateline{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}
+.cface{position:relative;aspect-ratio:1.586;border-radius:16px;overflow:hidden;background:linear-gradient(150deg,var(--c1),var(--c2));box-shadow:var(--shadow);color:#f5f2ea;padding:5.5% 6%;display:block;width:100%}
+.cface::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 30%,transparent 48%),radial-gradient(90% 60% at 88% -8%,rgba(255,255,255,.10),transparent 62%);pointer-events:none}
+.cedge{position:absolute;left:0;top:12%;bottom:12%;width:3px;border-radius:3px;background:var(--edge)}
+.chead b{display:block;font-size:clamp(13px,4.4vw,18px);font-weight:700;letter-spacing:.01em}
+.chead span{display:block;font-size:9px;letter-spacing:.3em;opacity:.85;margin-top:3px}
+.cchip{position:absolute;right:6%;top:13%}
+.cfoot{position:absolute;left:6%;right:6%;bottom:7.5%;display:flex;justify-content:space-between;align-items:baseline;font-size:9px;letter-spacing:.26em;opacity:.95}
+.cfoot b{font-size:10.5px;letter-spacing:.12em;font-weight:700}
+.cdot{display:inline-flex;align-items:center;gap:5px}
+.cdot i{width:6px;height:6px;border-radius:3px;background:var(--em)}
+.cface img.cu{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cface.mini{border-radius:8px;padding:4% 5%;box-shadow:0 10px 22px -10px rgba(0,0,0,.5)}
+.cface.mini .chead b{font-size:9px}
+.cface.mini .chead span,.cface.mini .cchip,.cface.mini .cfoot,.cface.mini .cedge{display:none}
+.thumbsm{flex:0 0 62px;display:block}
+.thumbsm .cface{border-radius:7px;padding:6% 7%}
+.thumbsm .chead span,.thumbsm .cchip,.thumbsm .cfoot,.thumbsm .cedge{display:none}
+.thumbsm .chead b{font-size:9.5px}
+.scene{perspective:1100px;max-width:330px;margin:20px auto 0}
+.flipinner{position:relative;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.75,.25,1.12)}
+.flipinner.flipped{transform:rotateY(180deg)}
+.face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{position:absolute;inset:0;transform:rotateY(180deg);background:#12161c;border:1px solid var(--line);border-radius:16px;padding:14px 18px;overflow:auto}
+html.light .face.back{background:#17150f;color:#f4f1e9}
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 2px 6px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.slide{flex:0 0 82%;scroll-snap-align:center}
+.slide .who{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:12.5px;color:var(--mut)}
+.donut{width:118px;height:118px;flex:none}
+.donut circle{fill:none;stroke-width:10;stroke-linecap:round}
+.donut .tr{stroke:var(--line)}
+.donut .vl{stroke:var(--em);transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dasharray .8s cubic-bezier(.2,.8,.3,1)}
+.scanbox{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.scanbox img{display:block;width:100%;height:auto;opacity:.92}
+.scanline{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--em),transparent);box-shadow:0 0 14px rgba(47,189,143,.55);top:12%;animation:scan 2.8s ease-in-out infinite alternate}
+@keyframes scan{to{top:86%}}
+.viewin{animation:rise .3s cubic-bezier(.2,.8,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.heroimg{border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.heroimg img{display:block;width:100%;height:auto}
+.pickgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.pick{display:flex;align-items:center;gap:9px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:13px;font-weight:600}
+.pick i{width:10px;height:10px;border-radius:5px;background:var(--dot);flex:none;opacity:.3}
+.pick[aria-pressed="true"]{border-color:var(--em);background:var(--soft)}
+.pick[aria-pressed="true"] i{opacity:1}
+.arrows{display:flex;gap:6px}
+.arrows button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.arrows button:disabled{opacity:.3}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav>div{max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:74px;align-items:center}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:600;letter-spacing:.04em;color:var(--mut)}
+nav button.on{color:var(--em)}
+nav .ask{transform:translateY(-16px)}
+nav .ask .bub{width:52px;height:52px;border-radius:26px;background:var(--em);color:var(--em-ink);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 24px -8px rgba(47,189,143,.5)}
+details{margin-top:8px}
+summary{min-height:44px;display:flex;align-items:center;color:var(--em);font-weight:700;font-size:13px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.dis{margin-top:26px;color:var(--mut);font-size:11px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.hero2{display:flex;gap:14px;align-items:center;margin-top:14px}
+.radarbox{position:relative;width:196px;height:196px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--soft),var(--panel) 72%);border:1px solid var(--line);box-shadow:var(--shadow)}
+.radarbox svg{position:absolute;inset:0;width:100%;height:100%}
+.sweep{position:absolute;inset:6px;border-radius:50%;background:conic-gradient(from 0deg,rgba(47,189,143,.22),transparent 70deg);animation:radspin 4.5s linear infinite;pointer-events:none}
+@keyframes radspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.sweep{display:none}}
+.blip{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
+.blip i{width:14px;height:14px;border-radius:50%;border:2px solid var(--bg);box-shadow:0 2px 8px rgba(0,0,0,.55)}
+.blip b{font-size:10px;font-weight:700;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap;color:var(--ink)}
+.blip.on i{box-shadow:0 0 0 3px rgba(47,189,143,.45),0 2px 8px rgba(0,0,0,.55)}
+.blip.on b{background:var(--em);color:var(--em-ink);border-color:var(--em)}
+.heroR{flex:1;min-width:0}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.tile{border-radius:18px;border:1px solid var(--line);background:linear-gradient(165deg,var(--panel),var(--soft));padding:14px 15px;box-shadow:var(--shadow)}
+.tile.wide{grid-column:1/-1}
+.donut.sm{width:52px;height:52px;flex:none}
+.nrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border-bottom:1px solid var(--line)}
+.nrow:last-child{border-bottom:0}
+.nlogo{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff}
+.scene .cface{transform:perspective(900px) rotateX(3deg) rotateZ(-.6deg)}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="#c9a24b" stroke-width="2"/><circle cx="24" cy="24" r="16.5" fill="none" stroke="#c9a24b" stroke-width=".8" opacity=".7"/><text x="24" y="29.5" text-anchor="middle" font-family="Gambetta,Georgia,serif" font-size="15" font-weight="600" fill="currentColor">MH</text></svg>
+    <div><b>MONEY HUNTERS</b><small>SMART WALLET</small></div>
+  </div>
+  <button id="theme" class="iconbtn" aria-label="Toggle light or dark"></button>
+</header>
+<div id="app"></div>
+<nav aria-label="Main"><div id="nav"></div></nav>
+<script>
+const CARDS={san:['Santander Rewards','Credit','#c8102e'],green:['Amex Green (US)','Charge','#1f6b4c'],chase:['Chase debit','Debit','#14448f'],paypal:['PayPal debit','Debit','#0a6fae'],ultra:['Lloyds Ultra','Credit','#0d5c43'],bcard:['Barclaycard Rewards','Credit','#08758f'],zilch:['Zilch','Pay now','#5b2bb0'],lloyds:['Lloyds debit','Debit','#1e7a46'],halifax:['Halifax debit','Debit','#1d4fb8'],tsb:['TSB debit','Debit','#25508f'],nation:['Nationwide debit','Debit','#28306f'],hsbc:['HSBC Premier debit','Debit','#8c1c22'],rentd:['Rentd','Debit','#3b3f58'],basic:['Amex Business Basic','Business','#56617a']};
+const CREDIT=['san','ultra','bcard'],CATS=['Supermarket','Eating out','Transport','Fuel','Hotels','Flights','Online','Other'];
+const PROGS=[['mr','Amex points (US)','green'],['avios','Avios',''],['pp','PayPal points','paypal'],['rent','Rentd points','rentd'],['nectar','Nectar',''],['club','Clubcard','']];
+const KEY='sw-audit-1';
+const plus=n=>new Date(Date.now()+n*864e5).toLocaleDateString('en-CA');
+const EMPTY=()=>({have:Object.keys(CARDS),cat:'Supermarket',shop:'',amt:40,offers:[],pts:{},money:{},bonus:[],log:[],chase:false,sanFrom:'',demo:false});
+const EXAMPLE=()=>({...EMPTY(),demo:true,
+ offers:[{id:1,shop:'Example shop',card:'san',val:10,kind:'%',min:30,cap:8,end:plus(30),on:false}],
+ pts:{mr:{bal:12400,asof:plus(0),rate:0},nectar:{bal:860,asof:plus(0),rate:0}},
+ money:{san:{lim:3000,bal:640,due:5,dd:true},ultra:{lim:2000,bal:150,due:18,dd:false}},
+ bonus:[{id:2,name:'Example sign-up bonus',card:'green',target:2000,done:1580,end:plus(21)}],
+ log:[{card:'san',amt:96.4,back:2.89,d:plus(0)},{card:'chase',amt:42,back:.84,d:plus(0)},{card:'san',amt:349,back:10.47,d:plus(0)}]});
+let S=EXAMPLE();
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let view=S.onboarded?'home':'onboard',msg='';
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const gbp=n=>(n<0?'-':'')+'£'+Math.abs(n).toFixed(2),today=()=>new Date().toLocaleDateString('en-CA');
+const day=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const norm=s=>s.toLowerCase().replace(/\.(com|co\.uk)\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const match=(a,b)=>{a=' '+norm(a)+' ';b=' '+norm(b)+' ';return a.trim()&&b.trim()&&(a.includes(b)||b.includes(a))};
+const food=c=>['Eating out','Transport','Fuel'].includes(c);
+function sanBoost(){if(!S.sanFrom)return true;const[a,b]=S.sanFrom.split('-').map(Number),n=new Date();return(n.getFullYear()-a)*12+n.getMonth()+1-b<12}
+const chaseUsed=()=>S.log.filter(l=>l.card==='chase'&&l.d.slice(0,7)===today().slice(0,7)).reduce((a,l)=>a+l.back,0);
+function base(id,cat,amt){let v=0,why='No standard reward found';
+ if(id==='san'){const r=food(cat)&&sanBoost()?3:.25;v=amt*r/100;why=r+'% cashback'}
+ if(id==='green'){const x=food(cat)||cat==='Hotels'||cat==='Flights'?3:1;v=amt*x/100;why=x+' point'+(x>1?'s':'')+' per £1, if Amex is taken'}
+ if(id==='chase'){const ok=food(cat)||cat==='Supermarket';if(!ok)why='No cashback on this';else if(!S.chase)why='0% until you meet its rules';else{v=Math.min(amt*.02,Math.max(0,20-chaseUsed()));why='2% cashback, £20 a month cap'}}
+ if(id==='paypal'){const r=today()<'2027-01-20'?1:.1;v=amt*r/100;why=r+'% in PayPal points'}
+ if(id==='ultra'||id==='bcard'){v=amt*.0025;why='0.25% cashback'}
+ if(id==='zilch')why='Up to 2% if unlocked first, not counted';
+ return{v,why}}
+function rank(shop,cat,amt){return S.have.map((id,i)=>{let{v,why}=base(id,cat,amt),todo=null,own=v;
+ for(const o of S.offers){if(o.card!==id||!shop||!match(shop,o.shop)||amt<o.min||(o.end&&o.end<today()))continue;
+  let x=o.kind==='%'?amt*o.val/100:o.val;if(o.cap)x=Math.min(x,o.cap);if(o.on){v+=x;why+=', plus offer '+gbp(x)}else if(!todo||x>todo.x)todo={o,x}}
+ return{id,v,own,why,todo,i}}).sort((a,b)=>b.v-a.v||(a.id==="green")-(b.id==="green")||a.i-b.i)}
+const nextDue=d=>{const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),d,12);if(t.toLocaleDateString('en-CA')<today())t.setMonth(t.getMonth()+1);return t.toLocaleDateString('en-CA')};
+function reminders(){const r=[];
+ for(const id of CREDIT){const m=S.money[id];if(m&&m.due&&S.have.includes(id))r.push([nextDue(m.due),CARDS[id][0]+' payment due',m.dd?'Direct debit is on':'Direct debit is off: pay it yourself'])}
+ for(const b of S.bonus){const left=b.target-b.done;if(b.end>=today()&&left>0)r.push([b.end,esc(b.name)+' deadline',gbp(left)+' still to spend'])}
+ for(const o of S.offers)if(o.end&&o.end>=today())r.push([o.end,esc(o.shop)+' offer ends',o.on?'Activated':'Not activated yet']);
+ if(today()<'2027-01-20'&&S.have.includes('paypal'))r.push(['2027-01-19','PayPal debit: last day at 1%','Drops to 0.1% after']);
+ if(S.sanFrom&&sanBoost()&&S.have.includes('san')){const[a,b]=S.sanFrom.split('-').map(Number);r.push([new Date(a,b+11,1,12).toLocaleDateString('en-CA'),'Santander 3% year ends','Check the exact date with the bank'])}
+ return r.sort((a,b)=>a[0].localeCompare(b[0]))}
+function used(){let lim=0,bal=0;for(const id of CREDIT){const m=S.money[id];if(S.have.includes(id)&&m&&m.lim>0){lim+=m.lim;bal+=m.bal||0}}return{lim,bal,u:lim?bal/lim*100:null}}
+const SHOPS=[['Lidl','Supermarket','120 m'],["Nando's",'Eating out','200 m'],['Shell','Fuel','450 m']];
+let sel='san',wipe=false;
+let PIC={};try{PIC=JSON.parse(localStorage.getItem('sw-audit-pics')||'{}')}catch(e){}
+const savePics=()=>{try{localStorage.setItem('sw-audit-pics',JSON.stringify(PIC))}catch(e){}};
+const BRAND={
+ san:['Santander','REWARDS · CREDIT','#5a0c18','#330710','#e2455c'],
+ green:['American Express','GREEN · US CHARGE','#12362a','#0a2019','#2fbd8f'],
+ chase:['Chase','DEBIT','#0d2a4f','#071a31','#4d84dd'],
+ paypal:['PayPal','DEBIT','#0c2c4e','#061930','#4aa3e0'],
+ ultra:['Lloyds','ULTRA · CREDIT','#0d3a2c','#072018','#2fa383'],
+ bcard:['Barclaycard','REWARDS · CREDIT','#0d3346','#071e2b','#3aa0c4'],
+ zilch:['zilch','PAY NOW','#2a1449','#170a2c','#9b6cf0'],
+ lloyds:['Lloyds','DEBIT','#113a27','#0a2015','#3aa96f'],
+ halifax:['Halifax','DEBIT','#10274a','#0a1830','#4d7ad9'],
+ tsb:['TSB','DEBIT','#152d4a','#0d1a2e','#4a7ec4'],
+ nation:['Nationwide','DEBIT','#1c2042','#111329','#5f66c2'],
+ hsbc:['HSBC','PREMIER DEBIT','#23262b','#131519','#aeb6c0'],
+ rentd:['rentd','DEBIT','#20222c','#121318','#7d84a0'],
+ basic:['American Express','BUSINESS BASIC','#282d35','#161a1f','#98a2b0']};
+function art(id,cls){const[w,p,c1,c2,e]=BRAND[id];
+ const n=S.offers.filter(o=>o.card===id&&(!o.end||o.end>=today())).length;
+ return`<div class="cface ${cls||''}" style="--c1:${c1};--c2:${c2};--edge:${e}"><span class="cedge"></span><div class="chead"><b>${esc(w)}</b><span>${p}</span></div><svg class="cchip" width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect x=".5" y=".5" width="29" height="21" rx="4" fill="#d8c07c" fill-opacity=".92"/><path d="M.5 7.5h9v7h-9M20.5 7.5h9v7h-9M9.5.5v21M20.5.5v21" stroke="#8f6f28" stroke-width=".8" fill="none"/></svg><div class="cfoot"><b>${CARDS[id][1].toUpperCase()}</b>${n?`<span class="cdot"><i></i>${n} OFFER${n>1?'S':''}</span>`:'<span></span>'}</div>${PIC[id]?`<img class="cu" src="${PIC[id]}" alt="Your card picture">`:''}</div>`}
+const I={home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',wallet:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18"/>',ask:'<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.4"/>',scan:'<path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2"/><path d="M4 12h16"/>',more:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/>',up:'<path d="M6 14l6-6 6 6"/>',down:'<path d="M6 10l6 6 6-6"/>'};
+const ic=(d,n=22)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const SUN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>';
+const MOON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg>';
+const back=(v,t)=>`<button class="link" data-view="${v}" style="margin-bottom:6px">&larr; Back to ${t}</button>`;
+const short=d=>day(d).replace(/ \d{4}$/,'');
+const remRow=x=>`<div class="row"><span style="flex:1"><b style="font-size:13.5px">${x[1]}</b><br><span class="mut" style="font-size:11.5px">${x[2]}</span></span><b class="num" style="color:var(--amber);white-space:nowrap;font-size:13.5px">${short(x[0])}</b></div>`;
+const waitSum=list=>list.reduce((a,o)=>a+(o.kind==='%'?(o.min?Math.min(o.cap||1e9,o.val*o.min/100):0):Math.min(o.cap||1e9,o.val)),0);
+function benefits(id){const b=[];const row=(t,d,st,c)=>b.push(`<div class="row"><span style="flex:1"><b style="font-size:13.5px">${t}</b><br><span class="mut" style="font-size:11.5px">${d}</span></span><b style="color:${c||'var(--em)'};font-size:12.5px;white-space:nowrap">${st}</b></div>`);
+ if(id==='san'){const[a,m]=(S.sanFrom||'2026-11').split('-').map(Number),end=new Date(a,m+11,1).toLocaleDateString('en-GB',{month:'short',year:'numeric'});
+  row('3% cashback','Eating out, transport, fuel',sanBoost()?'Ends '+end+(S.sanFrom?'':'*'):'Ended',sanBoost()?'var(--amber)':'var(--mut)');row('0.25% cashback','Everything else','Active')}
+ else if(id==='green'){row('3 points per £1','Food, travel, transport, hotels','Active');row('1 point per £1','Everything else','Active')}
+ else if(id==='chase'){row('2% cashback','Food, fuel, transport, supermarkets · £20 a month',S.chase?'Active':'Not yet',S.chase?'var(--em)':'var(--amber)')}
+ else if(id==='paypal'){const on=today()<'2027-01-20';row('1% in points','All spending',on?'Ends 19 Jan':'Ended',on?'var(--amber)':'var(--mut)');row('0.1% in points','After 19 Jan',on?'Later':'Active')}
+ else if(id==='ultra'||id==='bcard'){row('0.25% cashback','All spending','Active');if(id==='ultra')row('Opening offer','The higher rate is over','Ended','var(--mut)')}
+ else if(id==='zilch')row('Up to 2%','Unlock in the Zilch app before paying','Check','var(--amber)');
+ else row('No reward recorded','For this card in the app','','var(--mut)');
+ if(CREDIT.includes(id))row('Section 75','Single items over £100, up to £30,000','By law');
+ return b.join('')}
+function result(){const l=rank(S.shop,S.cat,S.amt);if(!l.length)return'<p class="note">Pick your cards first, in My Wallet.</p>';
+ const t=l[0],pend=l.filter(r=>r.todo).map(r=>Object.assign({},r,{would:r.v+r.todo.x})).sort((a,b)=>b.would-a.would)[0];
+ const tie=l.filter(r=>Math.abs(r.v-t.v)<.001).length>1;
+ const prot=S.amt>100&&S.amt<=30000?l.find(r=>CREDIT.includes(r.id)):null;
+ return`<section style="margin-top:14px"><div class="scene" style="max-width:270px;margin-top:2px">${art(t.id)}</div><div class="row" style="border:0;padding:14px 0 2px"><span style="flex:1;min-width:0"><b style="font-size:15px">${CARDS[t.id][0]}</b><br><span class="mut" style="font-size:12.5px">${esc(t.why)}</span></span><span class="num" style="font-size:30px;color:var(--em)">${gbp(t.v)}</span></div>
+ ${tie&&t.v>0?'<p class="mut">Other cards give the same amount.</p>':''}
+ ${pend&&pend.would>t.v?`<div class="note warn"><b>Activate to get ${gbp(pend.would)} instead</b><br><span style="font-size:12.5px">${CARDS[pend.id][0]} has a ${esc(pend.todo.o.shop)} offer you have not activated.</span><button class="go" data-on="${pend.todo.o.id}">I activated it in my bank app</button></div>`:''}
+ ${prot?`<div class="note"><b>Over £100? Section 75</b><br><span style="font-size:12.5px">Paying by UK credit card (${CARDS[prot.id][0]}) can give cover for a single item over £100 and up to £30,000. Check the rules first.</span></div>`:''}</section>
+ <details class="sec"><summary>See all cards</summary>${l.map(r=>`<div class="row"><span class="thumbsm">${art(r.id)}</span><span style="flex:1;min-width:0"><b style="font-size:13px">${CARDS[r.id][0]}</b><br><span class="mut" style="font-size:11.5px">${esc(r.why)}</span></span><b class="num" style="font-size:15px">${gbp(r.v)}</b></div>`).join('')}</details>`}
+const V={
+home(){const m=S.log.filter(x=>x.d.slice(0,7)===today().slice(0,7));
+const cb=m.reduce((a,x)=>a+(x.back||0),0),sp=m.reduce((a,x)=>a+x.amt,0);
+const u=used().u;
+const near=SHOPS.map(([n,c,d])=>({shop:n,cat:c,dist:d,r:rank(n,c,S.amt)[0]})).sort((a,b)=>b.r.v-a.r.v);
+const pick=near.find(x=>match(S.shop,x.shop));const focus=pick||near[0];
+const rem=reminders().slice(0,2);
+const LOGO={'Lidl':'#0050aa',"Nando's":'#d0211e',Shell:'#dd1d21'};
+const BLIP={'Lidl':['60%','24%'],"Nando's":['77%','46%'],Shell:['38%','72%']};
+return`<div class="dateline"><span class="serif" style="font-size:15px">${day(today())}</span>${S.demo?'<span class="stamp">Example data</span>':''}</div>
+<section class="hero2">
+<div class="radarbox" role="img" aria-label="Radar of shops near you: ${near.map(x=>esc(x.shop)).join(', ')}">
+<svg viewBox="0 0 200 200" aria-hidden="true">
+<circle cx="100" cy="100" r="94" fill="none" stroke="var(--line)" stroke-width="1"/>
+<circle cx="100" cy="100" r="63" fill="none" stroke="var(--line)" stroke-width=".8" opacity=".7"/>
+<circle cx="100" cy="100" r="34" fill="none" stroke="var(--line)" stroke-width=".8" opacity=".5"/>
+<g stroke="var(--line)" stroke-width=".5" opacity=".45"><path d="M100 6v188M6 100h188M35 35l130 130M165 35L35 165"/></g>
+<circle cx="100" cy="100" r="3.4" fill="var(--ink)"/>
+</svg>
+<span class="sweep" aria-hidden="true"></span>
+${near.map(x=>`<button class="blip ${match(S.shop,x.shop)?'on':''}" data-near="${esc(x.shop)}|${x.cat}" style="left:${BLIP[x.shop][0]};top:${BLIP[x.shop][1]}" aria-label="Show ${esc(x.shop)}, ${x.dist} away"><i style="background:${LOGO[x.shop]||'var(--em)'}"></i><b>${esc(x.shop)}</b></button>`).join('')}
+</div>
+<div class="heroR">
+<div class="label">Paying at ${esc(focus.shop)}? · ${focus.dist}</div>
+<div class="row" style="border:0;padding:8px 0 2px"><span class="thumbsm" style="width:64px">${art(focus.r.id)}</span><span style="flex:1;min-width:0"><b style="font-size:14.5px">${CARDS[focus.r.id][0]}</b><br><span class="mut" style="font-size:12px">${esc(focus.r.why)}</span></span></div>
+<div class="num" style="font-size:34px;color:var(--em);margin-top:2px">${gbp(focus.r.v)}</div>
+<button class="go" data-goshop="${esc(focus.shop)}|${focus.cat}">Find my best card</button>
+</div>
+</section>
+<section class="bento">
+<div class="tile"><div class="label">Cashback this month</div><div class="num" id="cbnum" style="font-size:30px;margin-top:8px">${gbp(cb)}</div><span class="mut" style="font-size:11.5px">${m.length} payment${m.length===1?'':'s'} · ${gbp(sp)}</span></div>
+<div class="tile"><div class="label">Credit use</div><div style="display:flex;align-items:center;gap:10px;margin-top:8px"><svg class="donut sm" viewBox="0 0 120 120" role="img" aria-label="Credit use ${u===null?'not set':Math.round(u)+' percent'}"><circle class="tr" cx="60" cy="60" r="50"/><circle class="vl" cx="60" cy="60" r="50" stroke-dasharray="${u===null?0:Math.min(100,u)*3.14} 314"/></svg><span class="num" style="font-size:24px">${u===null?'&ndash;':Math.round(u)+'%'}</span></div></div>
+<div class="tile wide"><div class="label">The Smarter Move</div>${(()=>{const un=S.offers.filter(o=>!o.on&&(!o.end||o.end>=today())&&S.have.includes(o.card));const wait=waitSum(un);return wait>0?`<div style="display:flex;align-items:baseline;gap:8px;margin-top:8px"><span class="num" style="font-size:26px;color:var(--em)">${gbp(wait)}</span><span class="mut" style="font-size:12.5px">waiting in ${un.length} offer${un.length>1?'s':''}</span></div><button class="link" data-view="smart">See the routes &rarr;</button>`:`<p class="mut" style="margin-top:8px;font-size:12.5px">Nothing waiting. Portals and gift cards are checked before you pay.</p><button class="link" data-view="smart">Open it &rarr;</button>`})()}</div>
+<div class="tile wide"><div class="label">Coming up</div><div style="margin-top:6px">${rem.length?rem.map(remRow).join(''):'<p class="mut">Nothing due.</p>'}</div><button class="link" data-view="reminders">All reminders &rarr;</button></div>
+</section>
+<section class="sec"><div class="label">Nearby, best first</div><div style="margin-top:4px">
+${near.map(x=>`<button class="nrow" data-near="${esc(x.shop)}|${x.cat}"><i class="nlogo" style="background:${LOGO[x.shop]||'var(--em)'}">${esc(x.shop[0])}</i><span style="flex:1;min-width:0;text-align:left"><b style="font-size:13.5px">${esc(x.shop)}</b><br><span class="mut" style="font-size:11.5px">${x.dist} · ${CARDS[x.r.id][0]}</span></span><span class="num" style="font-size:15px;color:var(--em)">${gbp(x.r.v)}</span></button>`).join('')}
+</div><p class="mut" style="font-size:11px;margin-top:8px">Radar distances are examples in this preview. Amounts assume the figure typed below.</p></section>
+<section class="sec"><div class="label">Quick check</div><input id="shop" class="underline" value="${esc(S.shop)}" placeholder="Shop and amount, e.g. Nando's £40" autocomplete="off" style="margin-top:8px"><button class="go" data-view="pay">Find my best card</button></section>
+<p class="dis">Estimates from what you enter. Not financial advice. Check the card's terms.</p>`},
+onboard(){return`<div class="heroimg" style="margin-top:10px"><img src="assets/hero-wallet.jpg" alt="Three premium cards stacked in low light"></div>
+ <h1 style="margin-top:18px">Which cards do you own?</h1><p class="mut">Tap to choose. No card numbers, no bank logins.</p>
+ <div class="pickgrid">${Object.keys(CARDS).map(id=>`<button class="pick" data-have="${id}" aria-pressed="${S.have.includes(id)}" style="--dot:${BRAND[id][4]}"><i></i>${CARDS[id][0]}</button>`).join('')}</div>
+ <button class="go" data-onboard>Save wallet and continue</button>`},
+wallet(){return`<h1>My Wallet</h1><p class="mut">No card numbers, no bank logins. Everything stays on this device.</p>
+ <div class="rail">${S.have.map(id=>`<div class="slide"><button data-card="${id}" style="width:100%;display:block">${art(id)}<span class="who"><b style="color:var(--ink)">${CARDS[id][0]}</b><span>${CARDS[id][1]}</span></span></button></div>`).join('')||'<p class="note">No cards yet. Add them below.</p>'}</div>
+ <button class="ghost" data-view="onboard">Add or remove cards</button>
+ <section class="sec"><div class="label">Card priority</div><p class="mut" style="margin:6px 0 0">If two cards give the same, the higher one wins.</p>
+ <div>${S.have.map((id,i)=>`<div class="row"><span class="thumbsm">${art(id)}</span><b style="flex:1;font-size:13.5px">${CARDS[id][0]}</b><span class="arrows"><button data-up="${id}" aria-label="Move up" ${i?'':'disabled'}>${ic(I.up,18)}</button><button data-down="${id}" aria-label="Move down" ${i<S.have.length-1?'':'disabled'}>${ic(I.down,18)}</button></span></div>`).join('')}</div></section>`},
+card(){const id=sel,mine=S.offers.filter(o=>o.card===id);
+ return`${back('wallet','wallet')}
+ <div class="scene"><div class="flipinner" id="flip"><button data-flip style="display:block;width:100%">${art(id)}</button><div class="face back"><div class="label">Offers on this card</div>${mine.length?mine.map(o=>`<div class="row"><span style="flex:1"><b style="font-size:13.5px">${esc(o.shop)}</b><br><span class="mut" style="font-size:11.5px">${o.kind==='%'?o.val+'%':gbp(o.val)}${o.min?', spend '+gbp(o.min):''}${o.cap?', up to '+gbp(o.cap):''}${o.end?', ends '+short(o.end):''}</span></span><b class="num" style="color:${o.on?'var(--em)':'var(--amber)'};font-size:13px">${o.on?'On':'Not yet'}</b></div>`).join(''):'<p class="mut" style="margin-top:8px">No offers saved for this card yet.</p>'}</div></div></div>
+ <div class="row" style="border:0;padding-top:10px"><button class="link" data-flip>Flip for offers</button><label class="link" style="margin:0;display:flex;align-items:center;cursor:pointer">${PIC[id]?'Change picture':'Add picture'}<input class="pic" type="file" accept="image/*" data-pic="${id}" hidden></label>${PIC[id]?`<button class="link" data-nopic="${id}">Remove</button>`:''}</div>
+ <h1 style="font-size:22px">${CARDS[id][0]}</h1><p class="mut">${CARDS[id][1]} card. Your picture, if you add one, stays on this phone.</p>
+ <section class="sec"><div class="label">Benefits</div><div>${benefits(id)}</div></section>
+ ${id==='san'?`<label style="margin-top:14px">Month you opened it<input id="san" type="month" value="${S.sanFrom}"></label>${S.sanFrom?'':'<p class="mut">The example rate assumes November 2026.</p>'}`:''}
+ ${id==='chase'?`<button class="link" data-chase style="margin-top:10px">${S.chase?'Rules met ✓':'Mark the 2% rules as met'}</button>`:''}
+ <p class="dis">Check the bank's terms.</p>`},
+pay(){return`<h1>Best card</h1><div class="note" style="margin-top:10px">Ranked by what you get back, never by commission.</div>
+ <section style="margin-top:16px"><label style="margin-top:0">Shop<input id="shop" value="${esc(S.shop)}" placeholder="Where are you paying?" autocomplete="off"></label>
+ <div class="chips">${CATS.map(c=>`<button class="chip ${c===S.cat?'on':''}" data-cat="${c}">${c}</button>`).join('')}</div>
+ <label>Amount, £<input id="amt" type="number" min="0" value="${S.amt}"></label></section>
+ <div id="res">${result()}</div>
+ <details class="sec"><summary>Test a payment</summary><p class="mut">Stands in for a real payment: it updates points, balances and bonuses here.</p>
+ <form data-f="pay"><label>Card<select name="card">${S.have.map(i=>`<option value="${i}">${CARDS[i][0]}</option>`).join('')}</select></label><button class="go">Pay with this card</button></form>${msg?`<div class="note">${msg}</div>`:''}</details>`},
+smart(){const l=rank(S.shop,S.cat,S.amt),t=l[0];
+ const un=S.offers.filter(o=>!o.on&&(!o.end||o.end>=today())&&S.have.includes(o.card));
+ const wait=waitSum(un);
+ const bon=t?S.bonus.find(b=>b.card===t.id&&b.end>=today()):null;
+ return`${back('home','home')}<h1>The Smarter Move</h1>
+ <p class="mut">Ways to stack extra value on <b style="color:var(--ink)">${esc(S.shop||'your next payment')}</b>. Rates change; check before you pay.</p>
+ <section class="sec"><div class="label">Route 1 · Your best card</div>
+ ${t?`<div class="row" style="border:0"><span class="thumbsm">${art(t.id)}</span><span style="flex:1"><b style="font-size:14px">${CARDS[t.id][0]}</b><br><span class="mut" style="font-size:12px">${esc(t.why)}</span></span><b class="num" style="color:var(--em);font-size:16px">${gbp(t.v)}</b></div>`:'<p class="mut">Pick your cards in My Wallet first.</p>'}</section>
+ <section class="sec"><div class="label">Route 2 · Bank offers</div>
+ ${S.offers.filter(o=>S.have.includes(o.card)&&(!o.end||o.end>=today())&&(!S.shop||match(S.shop,o.shop))).map(o=>`<div class="row"><span style="flex:1"><b style="font-size:13.5px">${esc(o.shop)}</b><br><span class="mut" style="font-size:11.5px">${o.kind==='%'?o.val+'%':gbp(o.val)}${o.min?', spend '+gbp(o.min):''}${o.cap?', up to '+gbp(o.cap):''} · ${o.on?'activated':'activate in your bank app first'}</span></span><b class="num" style="color:${o.on?'var(--em)':'var(--amber)'};font-size:14px">${o.kind==='%'?o.val+'%':gbp(o.val)}</b></div>`).join('')||'<p class="mut">No saved offer matches this shop. Add one in the Scanner.</p>'}</section>
+ ${un.length?`<section class="sec"><div class="label">Also waiting</div><p style="margin-top:8px"><span class="num" style="font-size:24px;color:var(--em)">${gbp(wait)}</span> <span class="mut">across ${un.length} unactivated offer${un.length>1?'s':''}, at their minimum spend.</span></p>${un.slice(0,3).map(o=>`<div class="row"><span style="flex:1"><b style="font-size:13px">${esc(o.shop)}</b> <span class="mut" style="font-size:11.5px">on ${CARDS[o.card][0]}</span></span><button class="link" data-view="offers">Open scanner</button></div>`).join('')}</section>`:''}
+ <section class="sec"><div class="label">Route 3 · Cashback portal</div><p class="mut" style="margin-top:8px">Before paying online, check TopCashback or Quidco for this retailer. Rates change daily, so check the live rate. Any tracked link on Money Hunters is labelled Ad.</p></section>
+ <section class="sec"><div class="label">Route 4 · Gift card first</div><p class="mut" style="margin-top:8px">Buying this retailer's gift card through a cashback app such as JamDoughnut or Everup can add another layer on top. Check the rate in the app and the card's terms before you buy.</p></section>
+ ${bon?`<section class="sec"><div class="label">Sign-up bonus on this card</div><div class="bar"><i style="width:${Math.min(100,bon.done/bon.target*100)}%"></i></div><span class="mut" style="font-size:12px">${gbp(bon.done)} of ${gbp(bon.target)} by ${day(bon.end)}</span></section>`:''}
+ <p class="dis">Routes are checks to make, not promises. Nothing here is sponsored.</p>`},
+health(){const u=used();
+ const dues=[];for(const id of CREDIT){const m=S.money[id];if(m&&m.due&&S.have.includes(id))dues.push([id,nextDue(m.due),m.dd])}
+ return`${back('more','More')}<h1>Money health</h1><p class="mut">Everything here comes from what you enter. Nothing is fetched.</p>
+ <section class="sec"><div class="label">Credit use</div>
+ <div style="display:flex;gap:18px;align-items:center;margin-top:12px">
+ <svg class="donut" viewBox="0 0 120 120" role="img" aria-label="Credit use ${u.u===null?'not set':Math.round(u.u)+' percent'}"><circle class="tr" cx="60" cy="60" r="50"/><circle class="vl" cx="60" cy="60" r="50" stroke-dasharray="${u.u===null?0:Math.min(100,u.u)*3.14} 314"/></svg>
+ <div><div class="num" style="font-size:30px">${u.u===null?'Add a limit':Math.round(u.u)+'%'}</div><span class="mut" style="font-size:12px">${u.u===null?'':'using '+gbp(u.bal)+' of '+gbp(u.lim)}</span></div></div>
+ ${CREDIT.filter(i=>S.have.includes(i)).map(id=>{const m=S.money[id]||{};const p=m.lim?Math.min(100,(m.bal||0)/m.lim*100):null;return`<div class="row"><span style="flex:1"><b style="font-size:13.5px">${CARDS[id][0]}</b>${p!==null?`<div class="bar" style="max-width:190px"><i style="width:${p}%"></i></div>`:`<span class="mut" style="font-size:11.5px">Add a limit to track use</span>`}</span><span class="mut" style="font-size:12px;white-space:nowrap">${m.lim?Math.round((m.bal||0)/m.lim*100)+'% used':''}</span></div>`}).join('')}
+ ${CREDIT.filter(i=>S.have.includes(i)).map(id=>{const m=S.money[id]||{};return`<details><summary>${m.lim?'Edit':'Add'} ${CARDS[id][0]}</summary><form data-f="money" data-k="${id}"><div class="two"><label>Limit, £<input name="lim" type="number" min="0" value="${m.lim||''}"></label><label>Balance, £<input name="bal" type="number" step="0.01" min="0" value="${m.bal===undefined?'':m.bal}"></label></div><label>Payment day (1 to 28)<input name="due" type="number" min="1" max="28" value="${m.due||''}"></label><label>Direct debit<select name="dd"><option value="">Off</option><option value="1" ${m.dd?'selected':''}>On</option></select></label><button class="go">Save</button></form></details>`}).join('')}</section>
+ <section class="sec"><div class="label">Payment days</div>
+ ${dues.length?dues.map(([id,d,dd])=>`<div class="row"><span style="flex:1"><b style="font-size:13.5px">${CARDS[id][0]} payment</b><br><span class="mut" style="font-size:11.5px">${dd?'Direct debit is on':'Direct debit is off: pay it yourself'}</span></span><b class="num" style="color:var(--amber);font-size:13.5px">${short(d)}</b></div>`).join(''):'<p class="mut">Add a payment day to see due dates.</p>'}</section>
+ <section class="sec"><div class="label">Sign-up bonuses</div>
+ ${S.bonus.map(b=>`<div class="row"><span style="flex:1"><b style="font-size:13.5px">${esc(b.name)}</b><div class="bar" style="max-width:200px"><i style="width:${Math.min(100,b.done/b.target*100)}%"></i></div><span class="mut" style="font-size:11.5px">${gbp(b.done)} of ${gbp(b.target)} on ${CARDS[b.card][0]}, by ${day(b.end)}</span></span><button class="link" data-bdel="${b.id}">Delete</button></div>`).join('')||'<p class="mut">No bonuses tracked.</p>'}
+ <details><summary>Add a bonus</summary><form data-f="bonus"><label>Name<input name="name" required></label><label>Card<select name="card">${S.have.map(i=>`<option value="${i}">${CARDS[i][0]}</option>`).join('')}</select></label><div class="two"><label>Spend target, £<input name="target" type="number" min="1" required></label><label>Spent so far, £<input name="done" type="number" min="0" value="0"></label></div><label>Deadline<input name="end" type="date" required></label><button class="go">Add bonus</button></form></details></section>
+ <section class="sec"><div class="label">Points</div><p class="mut" style="margin:6px 0 0">Type your balance once; test payments add to it. Correct it from your statement.</p>
+ ${PROGS.map(([k,n,c])=>{const p=S.pts[k];return`<div class="row"><span style="flex:1"><b style="font-size:13.5px">${n}</b><br><span class="mut" style="font-size:11.5px">${p?'Updated '+day(p.asof):'No balance yet'}${c?' · linked to '+CARDS[c][0]:' · no card linked'}</span></span><b class="num" style="font-size:18px">${p?Math.round(p.bal).toLocaleString('en-GB'):'&ndash;'}</b></div><details><summary>${p?'Correct':'Add'} ${n}</summary><form data-f="pts" data-k="${k}"><label>Balance now<input name="bal" type="number" min="0" value="${p?Math.round(p.bal):''}" required></label>${k==='rent'?`<label>Points per £1<input name="rate" type="number" step="0.01" min="0" value="${p&&p.rate||''}"></label>`:''}<button class="go">Save</button></form></details>`}).join('')}
+ <p class="dis">US Amex counts dollars, not pounds. PayPal rules can differ. Your statement is what counts.</p></section>`},
+offers(){return`<h1>Smart Scanner</h1>
+ <div class="scanbox" style="margin-top:12px"><img src="assets/scan-empty.jpg" alt="A gold coin beside a receipt in low light"><div class="scanline"></div></div>
+ <p class="mut" style="margin-top:10px">Automatic bank scanning is not built yet; it needs a terms review with each bank first. Today: paste offer wording and check what it reads.</p>
+ <section class="sec"><div class="label">Import offer text</div>
+ <textarea id="paste" placeholder="e.g. 10% back at Boots when you spend £30, up to £8"></textarea>
+ <button class="go" data-fill>Read this text</button><div id="parseOut"></div>
+ <p class="mut" style="font-size:11px;margin-top:10px">Never paste account numbers or passwords.</p></section>
+ <section class="sec"><div class="label">Your offers</div>
+ ${S.offers.map(o=>`<div class="row"><span style="flex:1;min-width:0"><b style="font-size:13.5px">${esc(o.shop)}</b><br><span class="mut" style="font-size:11.5px">${CARDS[o.card][0]} · ${o.kind==='%'?o.val+'%':gbp(o.val)}${o.min?', spend '+gbp(o.min):''}${o.cap?', up to '+gbp(o.cap):''}${o.end?', '+(o.end<today()?'ended ':'ends ')+short(o.end):''} · <span style="color:${o.on?'var(--em)':'var(--amber)'}">${o.on?'activated':'not activated'}</span></span></span><span style="white-space:nowrap"><button class="link" data-on="${o.id}">${o.on?'Undo':'Activate'}</button> <button class="link" data-del="${o.id}">Delete</button></span></div>`).join('')||'<p class="mut">No offers yet.</p>'}</section>
+ <section class="sec"><div class="label">Add an offer</div>
+ <form data-f="offer"><label>Shop<input name="shop" required></label><label>Card<select name="card">${S.have.map(i=>`<option value="${i}">${CARDS[i][0]}</option>`).join('')}</select></label>
+ <div class="two"><label>Amount<input name="val" type="number" step="0.01" min="0" required></label><label>Type<select name="kind"><option>%</option><option value="£">£ off</option></select></label><label>Minimum spend, £<input name="min" type="number" min="0"></label><label>Most you can get, £<input name="cap" type="number" min="0"></label></div><label>Ends<input name="end" type="date"></label><button class="go">Add offer</button></form></section>`},
+disc(){const live=S.offers.filter(o=>!o.end||o.end>=today());
+ const caps=live.filter(o=>o.cap).length+(S.chase&&S.have.includes('chase')?1:0);
+ return`${back('more','More')}<h1>Discover</h1><p class="mut">Everything here was added by you or comes with the example data. Nothing is sponsored or paid placement.</p>
+ <section class="sec"><div class="label">Caps being watched</div><p style="margin-top:8px"><span class="num" style="font-size:26px">${caps}</span> <span class="mut">active cap${caps===1?'':'s'} across your wallet.</span></p>
+ ${S.chase&&S.have.includes('chase')?`<div class="row"><span style="flex:1"><b style="font-size:13.5px">Chase 2% monthly cap</b><br><span class="mut" style="font-size:11.5px">${gbp(20-chaseUsed())} left this month</span></span><b class="num" style="font-size:14px">${gbp(chaseUsed())} / £20.00</b></div>`:''}
+ ${live.filter(o=>o.cap).map(o=>`<div class="row"><span style="flex:1"><b style="font-size:13.5px">${esc(o.shop)}</b><br><span class="mut" style="font-size:11.5px">cap ${gbp(o.cap)} on ${CARDS[o.card][0]}</span></span><b class="num" style="font-size:14px">${o.kind==='%'?o.val+'%':gbp(o.val)}</b></div>`).join('')}</section>
+ <section class="sec"><div class="label">Live offers</div>
+ ${live.map(o=>`<div class="row"><span style="flex:1;min-width:0"><b style="font-size:13.5px">${esc(o.shop)}</b><br><span class="mut" style="font-size:11.5px">${CARDS[o.card][0]} · ${o.kind==='%'?o.val+'%':gbp(o.val)}${o.end?', ends '+short(o.end):''} · ${o.on?'activated':'not activated'}</span></span><span class="stamp">${S.demo?'Example':'Added by you'}</span></div>`).join('')||'<p class="mut">No offers yet. Add one in the Scanner.</p>'}</section>
+ <section class="sec"><div class="label">How Money Hunters makes money</div><p class="mut" style="margin-top:8px">The app is free. We plan to earn affiliate commissions when users choose to shop through eligible links. Ads and sponsored offers will be clearly labelled. There are none in this version.</p><div class="note">Cards are ranked by what you get back, not by what Money Hunters earns.</div></section>`},
+more(){const li=(t,d)=>`<div class="row"><span style="flex:1"><b style="font-size:13.5px">&#10003; ${t}</b><br><span class="mut" style="font-size:11.5px">${d}</span></span></div>`;
+ return`<h1>More</h1>
+ <section style="margin-top:12px">
+ <div class="row"><b style="flex:1;font-size:14px">Money health</b><button class="link" data-view="health">Open</button></div>
+ <div class="row"><b style="flex:1;font-size:14px">Discover</b><button class="link" data-view="disc">Open</button></div>
+ <div class="row"><b style="flex:1;font-size:14px">Reminders</b><button class="link" data-view="reminders">Open</button></div></section>
+ <section class="sec"><div class="label">Privacy by design</div>${li('No card numbers or CVVs','We do not ask for them.')}${li('No bank passwords','No bank connection is active.')}${li('Local storage','Your data stays in this browser on this device.')}${li('No background uploads','This version sends no data to a server.')}
+ <button class="ghost" data-export>Show my data</button><textarea id="dump" readonly hidden aria-label="My data"></textarea>
+ <button class="go" data-wipe style="background:var(--soft);color:var(--danger)">${wipe?'Tap again to delete everything':'Delete all my data'}</button></section>`},
+reminders(){return`${back('more','More')}<h1>Reminders</h1><p class="mut">Shown in the app. Phone alerts come with the Android version.</p><div style="margin-top:10px">${reminders().map(remRow).join('')||'<p class="mut">Nothing due.</p>'}</div><button class="ghost" data-view="health">Add payment days or a bonus</button>`}};
+function countUp(){const el=document.getElementById('cbnum');if(!el)return;const t=parseFloat(el.textContent.replace('£',''))||0;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!t)return;
+ const t0=performance.now(),dur=700,ease=x=>1-Math.pow(2,-10*x);
+ (function tick(n){const p=Math.min(1,(n-t0)/dur);el.textContent='£'+(t*ease(p)).toFixed(2);if(p<1)requestAnimationFrame(tick)})(t0)}
+function draw(){
+ $('#app').innerHTML=`<div class="viewin">${V[view]()}</div>`;
+ const tab={card:'wallet',onboard:'wallet',health:'more',disc:'more',reminders:'more',smart:'home'}[view]||view;
+ $('#theme').innerHTML=S.light?MOON:SUN;
+ document.documentElement.classList.toggle('light',!!S.light);
+ $('#nav').innerHTML=view==='onboard'?'':[['home','Home',I.home],['wallet','Wallet',I.wallet],['pay','Best',I.ask],['offers','Scanner',I.scan],['more','More',I.more]].map(([v,n,i])=>`<button data-view="${v}" class="${v===tab?'on':''}${v==='pay'?' ask':''}">${v==='pay'?`<span class="bub">${ic(i,24)}</span>`:ic(i,22)}<span>${n}</span></button>`).join('');
+ if(view==='home')countUp();
+ scrollTo(0,0)}
+function doFill(){const t=$('#paste').value,f=$('form[data-f=offer]'),g=r=>(t.match(r)||[])[1]||'';
+ const pc=g(/(\d+(?:\.\d+)?)\s*%/),off=g(/£(\d+(?:\.\d+)?)\s*(?:back|off|cashback)/i);
+ f.val.value=pc||off;f.kind.value=pc?'%':'£';f.min.value=g(/spend\s*(?:at least\s*)?£(\d+(?:\.\d+)?)/i);f.cap.value=g(/(?:up to|max(?:imum)?)\s*£(\d+(?:\.\d+)?)/i);f.shop.value=g(/\b(?:at|with)\s+([A-Z][\w'&.]*(?:\s+[A-Z][\w'&.]*)?)/).replace(/\.$/,'');
+ const fields=[['Shop',f.shop.value],['Value',f.val.value],['Type',f.kind.value],['Minimum spend',f.min.value],['Cap',f.cap.value]];
+ const found=fields.filter(x=>x[1]).length;
+ $('#parseOut').innerHTML=`<div class="note"><div class="label" style="margin-bottom:6px">Read from your text · confidence ${found} of 5</div>${fields.map(x=>`<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:12.5px"><span>${x[0]}</span><b style="color:${x[1]?'var(--em)':'var(--mut)'}">${x[1]?esc(x[1]):'not found'}</b></div>`).join('')}<p class="mut" style="margin-top:8px;font-size:11px">Check every field against the original offer before saving.</p></div>`;
+ f.shop.focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(!('wipe'in d))wipe=false;
+ if(b.id==='theme'){S.light=!S.light;save();draw();return}
+ if('onboard'in d){S.onboarded=true;view='home';save();draw();return}
+ if('export'in d){const t=$('#dump');t.hidden=false;t.value=JSON.stringify(S,null,1);return}
+ if('fill'in d){doFill();return}
+ if('flip'in d){const f=document.getElementById('flip');if(f)f.classList.toggle('flipped');return}
+ if(d.card){sel=d.card;view='card';draw();return}
+ if(d.near){const p=d.near.split('|');S.shop=p[0];S.cat=p[1];msg='';save();draw();return}
+ if(d.goshop){const p=d.goshop.split('|');S.shop=p[0];S.cat=p[1];view='pay';msg='';save();draw();return}
+ if(d.nopic){delete PIC[d.nopic];savePics();draw();return}
+ if('wipe'in d){if(wipe){S=EMPTY();PIC={};savePics();wipe=false}else wipe=true;save();draw();return}
+ if(d.view){view=d.view;msg='';draw();return}
+ else if(d.cat)S.cat=d.cat;
+ else if(d.on){const o=S.offers.find(o=>o.id==d.on);if(o)o.on=!o.on}
+ else if(d.del)S.offers=S.offers.filter(o=>o.id!=d.del);
+ else if(d.bdel)S.bonus=S.bonus.filter(o=>o.id!=d.bdel);
+ else if(d.have)S.have=S.have.includes(d.have)?S.have.filter(x=>x!==d.have):Object.keys(CARDS).filter(x=>x===d.have||S.have.includes(x));
+ else if('chase'in d)S.chase=!S.chase;
+ else if('clear'in d)S=EMPTY();
+ else if(d.up||d.down){const i=S.have.indexOf(d.up||d.down),j=i+(d.up?-1:1);if(i>=0&&j>=0&&j<S.have.length){const t2=S.have[i];S.have[i]=S.have[j];S.have[j]=t2}}
+ else return;
+ save();draw()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='shop')S.shop=t.value;else if(t.id==='amt')S.amt=Math.max(0,+t.value||0);else if(t.id==='san')S.sanFrom=t.value;else return;save();if(t.id==='shop'||t.id==='amt'){const r=document.getElementById('res');if(r)r.innerHTML=result()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='san'&&view==='card'){draw();return}const k=t.dataset.pic,f=t.files&&t.files[0];if(!k||!f)return;
+ const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const r=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);PIC[k]=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(u);savePics();draw()};im.src=u});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),kind=f.dataset.f;
+ if(kind==='offer'){if(!norm(v.shop))return;S.offers.push({id:Date.now(),shop:v.shop.trim(),card:v.card,val:+v.val,kind:v.kind,min:+v.min||0,cap:+v.cap||0,end:v.end,on:false});msg=''}
+ if(kind==='pts')S.pts[f.dataset.k]={bal:+v.bal,asof:today(),rate:+v.rate||0};
+ if(kind==='money')S.money[f.dataset.k]={lim:+v.lim||0,bal:+v.bal||0,due:v.due?Math.min(28,Math.max(1,+v.due)):0,dd:!!v.dd};
+ if(kind==='bonus')S.bonus.push({id:Date.now(),name:v.name,card:v.card,target:+v.target,done:+v.done||0,end:v.end});
+ if(kind==='pay'){const id=v.card,amt=S.amt,r=rank(S.shop,S.cat,amt).find(r=>r.id===id),out=[gbp(amt)+' on '+CARDS[id][0]+'.'];
+  S.log.push({card:id,amt,back:id==='chase'?r.own:0,d:today()});
+  const add=(key,n,label)=>{const p=S.pts[key];if(!p){out.push('Add your '+label+' balance in Money Health.');return}p.bal+=n;p.asof=today();out.push('+'+Math.round(n)+' '+label+' (estimate).')};
+  if(id==='green')add('mr',amt*(food(S.cat)||S.cat==='Hotels'||S.cat==='Flights'?3:1),'Amex points');
+  if(id==='paypal')add('pp',r.own*100,'PayPal points');
+  if(id==='rentd'){if(S.pts.rent&&!S.pts.rent.rate)out.push('Add the Rentd points rate in Money Health.');else add('rent',amt*(S.pts.rent?S.pts.rent.rate:0),'Rentd points')}
+  const mm=S.money[id];if(mm&&CREDIT.includes(id)){mm.bal=(mm.bal||0)+amt;out.push('Card balance updated.')}
+  for(const b of S.bonus)if(b.card===id&&b.end>=today()){b.done+=amt;out.push(esc(b.name)+': '+gbp(Math.max(0,b.target-b.done))+' to go.')}
+  msg=out.join('<br>')}
+ save();draw()});
+draw();
+</script></body></html>
