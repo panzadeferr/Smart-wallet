@@ -239,7 +239,7 @@ home(){const m=S.log.filter(x=>x.d.slice(0,7)===today().slice(0,7));
 const cb=m.reduce((a,x)=>a+(x.back||0),0),sp=m.reduce((a,x)=>a+x.amt,0);
 const u=used().u;
 const near=SHOPS.map(([n,c,d])=>({shop:n,cat:c,dist:d,r:rank(n,c,S.amt)[0]})).sort((a,b)=>b.r.v-a.r.v);
-const best=near[0];
+const pick=near.find(x=>match(S.shop,x.shop));const best=pick||near[0];
 const rem=reminders().slice(0,2);
 const LOGO={'Lidl':'#0050aa',"Nando's":'#d0211e',Shell:'#dd1d21'};
 const PIN={'Lidl':['26%','30%'],"Nando's":['74%','34%'],Shell:['50%','74%']};
