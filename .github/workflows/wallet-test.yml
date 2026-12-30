@@ -1,0 +1,25 @@
+name: Wallet alert test app
+on:
+  push:
+    branches: [android-wallet-test]
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Check the alert reader
+        run: |
+          javac -encoding utf-8 -d /tmp/check wallet-test/app/src/main/java/uk/co/moneyhunters/wallet/Alert.java wallet-test/check/AlertCheck.java
+          java -cp /tmp/check uk.co.moneyhunters.wallet.AlertCheck
+      - name: Build
+        run: |
+          gradle -p wallet-test :app:assembleDebug --no-daemon
+          cp wallet-test/app/build/outputs/apk/debug/app-debug.apk WalletAlertTest.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: WalletAlertTest, path: WalletAlertTest.apk }
