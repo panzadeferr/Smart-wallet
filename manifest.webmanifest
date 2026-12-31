@@ -1,11 +1,11 @@
 {
- "name": "Money Hunters Wallet",
+ "name": "Smart Wallet",
  "short_name": "Wallet",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#F7F3EC",
- "theme_color": "#F7F3EC",
+ "background_color": "#12171b",
+ "theme_color": "#12171b",
  "icons": [
   {
    "src": "icon-192.png",
