@@ -1,4 +1,4 @@
-<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Smart Wallet</title><meta name="theme-color" content="#F7F3EC"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Money Hunters Wallet</title><meta name="theme-color" content="#F7F3EC"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
 <style>
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(poppins-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(poppins-latin-600-normal.woff2) format('woff2')}
@@ -43,6 +43,9 @@ box-shadow:0 -7px 14px rgba(30,20,10,.3),0 8px 14px rgba(30,20,10,.2),inset 0 1.
 .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.card.big{width:100%;height:185px}
 .use .stack .card{height:92px;width:calc(100% - 16px);margin-top:-46px}.use .stack .card:first-child{margin-top:0}.use u,.use em{display:none}
 .lines .r{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #e2dace}.lines .r:last-child{border:0}
+details{background:var(--box);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;padding:0 14px}summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:52px;font-weight:600;cursor:pointer}summary::-webkit-details-marker{display:none}summary::after{content:"⌄";color:var(--green);font-size:18px}details[open] summary::after{content:"⌃"}details>div{padding:0 0 14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two b{display:block;font-size:22px}.split{display:flex;justify-content:space-between;align-items:center}.link{color:var(--green);font-weight:600;min-height:40px;padding:0 6px}
+.pick{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;background:var(--box);border:1px solid var(--line);border-radius:12px;padding:0 14px;min-height:46px;margin:0 0 6px;font-size:14px;text-align:left}.pick input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--green)}[hidden]{display:none!important}
 </style></head><body><main id="app"></main><nav id="nav"></nav>
 <script>
 const CARDS=[
@@ -61,13 +64,16 @@ const CARDS=[
 ['rentd','Rentd','Debit','#3b3f58',2.99,'Points not valued yet'],
 ['basic','Amex Business Basic','Business','#5b6577',2.99,'No rewards'],
 ['tide','Tide debit','Business','#3346d3',0,'Business card, not compared'],
-['bprem','Barclays Premier debit','Coming soon','#7655e8',0,'Add it when it arrives']];
+['bprem','Barclays Premier debit','Coming soon','#7655e8',0,'Add it when it arrives'],
+...[['clarity','Halifax Clarity','Credit','#1f5fd0'],['hsbccc','HSBC Premier Credit','Credit','#8c1c22'],['axce','Amex Cashback Everyday','Credit','#2f6f9f'],['axgold','Amex Preferred Rewards Gold','Credit','#9a7a2e'],['baax','British Airways Amex','Credit','#1d3461'],['natcc','NatWest Reward','Credit','#4b2a63'],['tescocc','Tesco Bank','Credit','#1d4f91'],['jlp','John Lewis Partnership','Credit','#2e4a3a'],['capone','Capital One','Credit','#24384f'],
+['barc','Barclays debit','Debit','#1565a8'],['first','First Direct debit','Debit','#222222'],['monzo','Monzo debit','Debit','#d9534f'],['natw','NatWest debit','Debit','#4b2a63'],['revolut','Revolut debit','Debit','#2b2f3a'],['sandeb','Santander debit','Debit','#a8231f'],['starl','Starling debit','Debit','#3b2e6b']].map(c=>[...c,2.99,'Rate not added yet'])];
 const C=Object.fromEntries(CARDS.map(c=>[c[0],{id:c[0],name:c[1],type:c[2],col:c[3],fx:c[4],note:c[5]}]));
 const CATS=['Eating out','Takeaway','Transport','Fuel','Supermarket','Flights','Hotels','Online shopping','Other'];
-const EAT=['Eating out','Takeaway'],MOVE=['Transport','Fuel'],AMEX=['green','basic'];
+const EAT=['Eating out','Takeaway'],MOVE=['Transport','Fuel'],AMEX=['green','basic','axce','axgold','baax'];
 const now=()=>new Date(),iso=()=>now().toLocaleDateString('en-CA'),month=()=>iso().slice(0,7);
 const fresh=()=>({setup:false,off:Object.fromEntries(CARDS.map(c=>[c[0],true])),offers:[],log:[],pv:1,usd:0,sanFrom:'',zilch:false,save:false,pays:0,used:0,m:month(),bonus:[],light:false,pics:{},noex:{}});
 const KEY='sw-pwa-1';let S=fresh();try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+for(const c of CARDS)if(!(c[0] in S.off))S.off[c[0]]=true;
 function keep(){S.pics=S.pics||{};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function roll(){if(S.m!==month()){S.m=month();S.pays=0;S.used=0}}
 let view='home',Q={cat:'Eating out',amt:40,abroad:false,amex:true,shop:''};
@@ -108,8 +114,8 @@ function doNow(){const soon=new Date(Date.now()+21*864e5).toLocaleDateString('en
  if(o)return card('Activate your '+esc(o.shop)+' offer','In your '+C[o.card].name+' app, before you pay.','I activated it',`data-on="${o.id}"`);
  const b=S.bonus.find(b=>b.end&&b.end>=iso()&&b.end<=soon&&spent(b)<b.target);
  if(b)return card(gbp(b.target-spent(b))+' left for '+esc(b.name),'By '+b.end+', on '+C[b.card].name+'.','Open bonus','data-go="bonus"');
- if(!S.off.chase&&!chaseOk())return card(S.pays<15?(15-S.pays)+' Chase payments left this month':'Confirm your Chase savings','Chase counts as 0% until you meet its rules.','Update','data-go="more"');
- if(!S.off.san&&!S.sanFrom)return card('Add when you opened Santander','So the app knows when the 3% ends.','Add month','data-go="more"');
+ if(!S.off.chase&&!chaseOk())return card(S.pays<15?(15-S.pays)+' Chase payments left this month':'Confirm your Chase savings','Chase counts as 0% until you meet its rules.','Update','data-go="more" data-sec="rules"');
+ if(!S.off.san&&!S.sanFrom)return card('Add when you opened Santander','So the app knows when the 3% ends.','Add month','data-go="more" data-sec="rules"');
  const k=Object.keys(EX).filter(k=>!S.noex[k]);if(!k.length)return card('All done','Nothing needs you today.','Best card','data-go="best"');
  const t=EX[k[now().getDate()%k.length]];return card('Tip: '+t[0],t[1],'Best card','data-go="best"')}
 const V={};
@@ -200,8 +206,7 @@ V.home=()=>{const h=now().getHours(),greet=h>=5&&h<12?'Good morning':h>=12&&h<18
  const name=S.name===undefined?'Alberto':S.name;
  return`<div class="top"><svg width="44" height="44" viewBox="0 0 40 40" aria-label="Money Hunters"><rect width="40" height="40" rx="10" fill="#1C1F22"/><circle cx="20" cy="20" r="13" fill="none" stroke="#1F9C6B" stroke-width="3"/><path fill="#D9B66F" d="M20 3l2 6h-4zM20 37l-2-6h4zM3 20l6-2v4zM37 20l-6 2v-4z"/><text x="20" y="25" font-weight="700" font-size="15" text-anchor="middle" fill="#D9B66F">M</text></svg><div class="g">${greet}<b>${esc(name)}</b></div><button class="av" data-go="more" aria-label="Profile and settings">${esc((name||'?')[0].toUpperCase())}</button></div>
  <div>Cashback tracked in ${n.toLocaleDateString('en-GB',{month:'long'})}</div><div class="sum"><b>${gbp(sum)}</b>${before?`<span class="pill">${diff<0?'':'+'}${gbp(diff)} vs ${new Date(prev+'-02').toLocaleDateString('en-GB',{month:'short'})}</span>`:''}</div>
- ${chart()}<h2>Best card for</h2><div class="grid">${USE.map(([t,cat])=>{const r=best(cat)[0];return r?`<button class="bx" data-open="${r.id}"><span class="t">${t}<em class="pc">${pct(r.net)}</em></span><span class="n"><i style="background:${hex(r.id)}"></i>${nm(r.id)}</span></button>`:''}).join('')}</div>
- <button class="sm" data-go="best">+ Log a purchase</button>
+ ${chart()}<h2>Best card for</h2><div class="grid">${USE.map(([t,cat])=>{const r=best(cat)[0];return r&&r.net>0?`<button class="bx" data-open="${r.id}"><span class="t">${t}<em class="pc">${pct(r.net)}</em></span><span class="n"><i style="background:${hex(r.id)}"></i>${nm(r.id)}</span></button>`:`<button class="bx" data-go="manage"><span class="t">${t}</span><span class="n">No rate yet. Add a card.</span></button>`}).join('')}</div>
  <button class="d all" data-go="cards"><span>All your cards (${CARDS.filter(c=>!S.off[c[0]]).length})</span><span>›</span></button>
  <h2>Smarter Move</h2>${doNow()}
  <button class="d row" data-go="cards"><span class="ring" style="--p:${u||0}"><span>${u===null?'–':u+'%'}</span></span><span class="g"><b>Money Health</b><br><small>${u===null?'Add a credit limit on any credit card to see this.':'Credit used'+(due?'. Next payment '+day(due):'')}</small></span></button>
@@ -211,17 +216,17 @@ function art(id,big){const t=C[id].type;return`<button class="card${big?' big':'
 V.cards=()=>{const order=['san','chase','paypal','ultra','bcard','green'],mine=CARDS.map(c=>c[0]).filter(id=>!S.off[id]&&id!=='bprem').sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99));
  const list=mine.filter(id=>WF==='credit'?credit(id):WF==='debit'?!credit(id):true);
  const stairs=l=>`<div class="stack">${l.map((id,i)=>art(id).replace('style="',`style="margin-left:${(i%4)*16}px;`)).join('')}</div>`;
- const body=WF==='use'?`<div class="use">${USE.map(([t,cat])=>{const r=best(cat).slice(0,2).reverse();return r.length?`<h2>${t}</h2><div class="stack">${r.map((x,i)=>art(x.id).replace('style="',`style="margin-left:${i*16}px;`).replace(/<span class="k">.*?<\/span>/,`<span class="k">${pct(x.net)}</span>`)).join('')}</div>`:''}).join('')}</div>`:list.length?stairs(list):'<div class="d">No cards here yet.</div>';
+ const body=WF==='use'?`<div class="use">${USE.map(([t,cat])=>{const r=best(cat).filter(x=>x.net>0).slice(0,2).reverse();return r.length?`<h2>${t}</h2><div class="stack">${r.map((x,i)=>art(x.id).replace('style="',`style="margin-left:${i*16}px;`).replace(/<span class="k">.*?<\/span>/,`<span class="k">${pct(x.net)}</span>`)).join('')}</div>`:''}).join('')}</div>`:list.length?stairs(list):'<div class="d">No cards here yet.</div>';
  return`<div class="head"><h1>My wallet</h1><button class="av" data-go="manage" aria-label="Add or remove cards">+</button></div><div class="chips" style="margin-bottom:18px">${[['all','All cards'],['use','By use'],['credit','Credit'],['debit','Debit']].map(([k,t])=>`<button data-wf="${k}" aria-pressed="${WF===k}">${t}</button>`).join('')}</div>${body}`};
 V.card=()=>{const id=card,c=(S.credit||{})[id],u=c&&c.limit?Math.round(c.bal/c.limit*100):0;
  const rows=[['Groceries','Supermarket'],['Eating out and takeaways','Eating out'],['Everyday transport and fuel','Transport'],['Everything else','Other']].map(([t,cat])=>`<div class="r"><span>${t}</span><em class="pc">${pct(base(id,{cat,amt:100,abroad:false}).v)}</em></div>`).join('');
  let ends='';if(id==='san'&&S.sanFrom){const[y,m]=S.sanFrom.split('-').map(Number);ends=new Date(y+1,m-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}
  return`<button class="back" data-go="cards">‹ Wallet</button><h1>${C[id].name}</h1>${art(id,1)}<h2>What you earn</h2><div class="d lines">${rows}</div><p class="mute">${C[id].note}. Check the rate in your bank app.</p>
  ${credit(id)?`<h2>Your credit (optional)</h2><div class="d">${c&&c.limit?`<div class="lines"><div class="r"><span>Credit limit</span><b>${gbp(c.limit)}</b></div><div class="r"><span>Current balance</span><b>${gbp(c.bal)}</b></div></div><div class="bar"><i style="width:${Math.min(100,u)}%"></i></div><b>${u}% used</b><br><small>Updated ${day(c.at)}. Stays on your phone.</small>`:'See how much of your limit you use. Stays on your phone.'}<form id="cf"><label>Credit limit £<input name="limit" type="number" min="0" step="any" value="${c?c.limit:''}" required></label><label>Current balance £<input name="bal" type="number" min="0" step="any" value="${c?c.bal:''}" required></label><label>Next payment date<input name="due" type="date" value="${c&&c.due||''}"></label><button class="cta">Save</button></form></div>`:''}
- ${id==='san'?`<h2>Your dates</h2><div class="d lines"><div class="r"><span>First-year rate ends</span>${ends?`<b>${ends}</b>`:'<button class="sm" data-go="more">+ Add date</button>'}</div></div>`:''}
+ ${id==='san'?`<h2>Your dates</h2><div class="d lines"><div class="r"><span>First-year rate ends</span>${ends?`<b>${ends}</b>`:'<button class="sm" data-go="more" data-sec="rules">+ Add date</button>'}</div></div>`:''}
  <button class="cta" data-offers="${id}">See offers for this card</button>`};
 V.offers=()=>{const list=S.offers.filter(o=>(!offCard||o.card===offCard)&&(!o.end||o.end>=iso()));
- return`<h1>Offers</h1>${offCard?`<button class="back" data-offers="">Show all cards (now: ${C[offCard].name})</button>`:''}${list.map(o=>`<button class="p row" data-pick="Online shopping" data-name="${esc(o.shop)}"><span class="g"><b>${esc(o.shop)}</b><small>${C[o.card].name}. ${o.on?'Activated':'Not activated'}${o.end?'. Ends '+day(o.end):''}</small></span><span class="val">${o.pct?o.val+'%':gbp(o.val)}</span></button>`).join('')||'<div class="d">No offers saved yet.</div>'}<button class="cta" data-go="more">Add an offer</button><p class="mute">Only offers you add are shown.</p>`};
+ return`<h1>Offers</h1>${offCard?`<button class="back" data-offers="">Show all cards (now: ${C[offCard].name})</button>`:''}${list.map(o=>`<button class="p row" data-pick="Online shopping" data-name="${esc(o.shop)}"><span class="g"><b>${esc(o.shop)}</b><small>${C[o.card].name}. ${o.on?'Activated':'Not activated'}${o.end?'. Ends '+day(o.end):''}</small></span><span class="val">${o.pct?o.val+'%':gbp(o.val)}</span></button>`).join('')||'<div class="d">No offers saved yet.</div>'}<button class="cta" data-go="more" data-sec="offers">Add an offer</button><p class="mute">Only offers you add are shown.</p>`};
 V.points=()=>`<h1>Points</h1><p class="mute" style="margin-bottom:12px">Type the balance you see in each programme. It does not update by itself yet.</p>${(S.points||[]).map((x,i)=>`<div class="d row"><span class="g"><b>${esc(x.name)}</b><br><small>Updated ${day(x.at)}</small></span><span class="val">${x.bal.toLocaleString('en-GB')}</span><button class="sm" data-pdel="${i}" aria-label="Delete ${esc(x.name)}">✕</button></div>`).join('')||'<div class="d">No points added yet.</div>'}<form id="pf" class="d"><label>Programme<input name="name" required placeholder="e.g. Avios"></label><label>Balance<input name="bal" type="number" min="0" required></label><button class="cta">Save points</button></form>`;
 const more0=V.more,bonus0=V.bonus;
 V.more=()=>`${back}<label>Your first name<input data-s="name" value="${esc(S.name===undefined?'Alberto':S.name)}"></label>${more0()}<button class="sm" data-go="bonus">Bonus tracker</button>`;
@@ -231,10 +236,66 @@ addEventListener('change',e=>{if('span'in e.target.dataset){span=+e.target.value
 addEventListener('submit',e=>{const f=Object.fromEntries(new FormData(e.target));
  if(e.target.id==='cf'){S.credit=S.credit||{};S.credit[card]={limit:+f.limit||0,bal:+f.bal||0,due:f.due,at:iso()};draw()}
  if(e.target.id==='pf'){S.points=S.points||[];S.points.push({name:f.name,bal:+f.bal||0,at:iso()});draw()}});
+
+const OPEN=new Set();let PAID=null,payOpen=false,creditEdit=false;
+const dd=(k,t,body)=>`<details data-k="${k}" ${OPEN.has(k)?'open':''}><summary>${t}</summary><div>${body}</div></details>`;
+addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)e.target.open?OPEN.add(k):OPEN.delete(k)},true);
+const NORATE=id=>C[id].note==='Rate not added yet';
+const gb=n=>'£'+Math.round(n).toLocaleString('en-GB');
+function benefits(id){const t=C[id].type;
+ if(id==='green')return'<small>This is a US card, so UK Section 75 does not apply. Check your benefits in the Amex US app.</small>';
+ if(t==='Credit')return'<b>Section 75 protection</b><br><small>For one item or service over £100 and up to £30,000, the card company shares responsibility if the seller lets you down. Pay the seller directly: paying through PayPal or an agent can lose it.</small>';
+ if(t==='Debit')return'<b>Chargeback</b><br><small>No Section 75 on debit cards. You can ask your bank to claim the money back if goods do not arrive or are faulty. There is a time limit, often 120 days, and it is not guaranteed.</small>';
+ return'<small>Check this card\'s own terms. Section 75 is for credit cards.</small>'}
+V.card=()=>{const id=card,c=(S.credit||{})[id],u=c&&c.limit?Math.round(c.bal/c.limit*100):0;
+ const rows=NORATE(id)?'<small>Rate not added yet. Check your bank app.</small>':`<div class="lines">${[['Groceries','Supermarket'],['Eating out and takeaways','Eating out'],['Everyday transport and fuel','Transport'],['Everything else','Other']].map(([t,cat])=>`<div class="r"><span>${t}</span><em class="pc">${pct(base(id,{cat,amt:100,abroad:false}).v)}</em></div>`).join('')}</div><small>${C[id].note}. Check the rate in your bank app.</small>`;
+ let credbox='';if(credit(id)){const form=`<form id="cf"><label>Credit limit £<input name="limit" type="number" min="1" step="any" value="${c?c.limit:''}" required></label><label>Current balance £<input name="bal" type="number" min="0" step="any" value="${c?c.bal:''}" required></label><label>Next payment date<input name="due" type="date" value="${c&&c.due||''}"></label><button class="cta">Save</button></form>`;
+  credbox=c&&c.limit&&!creditEdit?`<div class="d"><div class="two"><span><small>Credit limit</small><b>${gb(c.limit)}</b></span><span><small>Current balance</small><b>${gb(c.bal)}</b></span></div><div class="bar"><i style="width:${Math.min(100,u)}%"></i></div><div class="split"><small>${u}% used. Updated ${day(c.at)}.</small><button class="link" data-cedit>Edit</button></div></div>`
+  :`<div class="d"><b>Your credit (optional)</b><br><small>Stays on your phone.</small>${form}</div>`}
+ let ends='';if(id==='san'&&S.sanFrom){const[y,m]=S.sanFrom.split('-').map(Number);ends=new Date(y+1,m-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}
+ const dates=[c&&c.due?`<div class="r"><span>Next payment</span><b>${day(c.due)}</b></div>`:'',id==='san'?`<div class="r"><span>First-year rate ends</span>${ends?`<b>${ends}</b>`:'<button class="sm" data-go="more" data-sec="rules">+ Add date</button>'}</div>`:''].join('');
+ const off=S.offers.filter(o=>o.card===id&&(!o.end||o.end>=iso()));
+ const pay=id==='tide'||id==='bprem'?'':payOpen?`<form id="pay" class="d"><label>Amount £<input name="amt" type="number" inputmode="decimal" min="0.01" step="any" required></label><label>What was it?<select name="cat">${CATS.map(x=>`<option>${x}</option>`).join('')}</select></label><label>Shop (optional)<input name="shop"></label><button class="cta">Save purchase</button></form>`:`<button class="cta" data-pay2 style="margin:0 0 8px">I paid with this card</button>`;
+ return`<button class="back" data-go="cards">‹ Wallet</button><h1>${C[id].name}</h1>${art(id,1)}<div style="height:14px"></div>${credbox}
+ ${PAID?`<div class="d" role="status">${PAID}</div>`:''}${pay}
+ ${dd('earn','What you earn',rows)}
+ ${dd('ben','Card benefits',benefits(id))}
+ ${dates||credit(id)?dd('dates','Your dates',dates?`<div class="lines">${dates}</div>`:'<small>Add a payment date with your credit limit.</small>'):''}
+ ${dd('coff','Offers for this card',off.map(o=>`<div class="lines"><div class="r"><span>${esc(o.shop)}</span><b>${o.pct?o.val+'%':gbp(o.val)}</b></div></div>`).join('')||'<small>No offers saved yet.</small>')+''}
+ ${dd('pic','Card picture',`<small>Add your own picture with no number showing. It stays on this phone.</small><br><label class="picbtn">${S.pics[id]?'Change picture':'Add picture'}<input type="file" accept="image/*" data-pic="${id}" hidden></label>${S.pics[id]?` <button class="sm" data-nopic="${id}">Remove</button>`:''}`)}`};
+
+V.more=()=>{const name=S.name===undefined?'Alberto':S.name,mine=CARDS.filter(c=>!S.off[c[0]]),cmp=CARDS.filter(c=>c[0]!=='tide'&&c[0]!=='bprem');
+ const logs=S.log.slice(-15).reverse().map(l=>`<div class="d"><div class="row"><span class="g">${l.of?'Refund: ':''}${esc(l.cat)} ${gbp(l.amt)}<br><small>${C[l.card].name}, ${l.d}${l.pend?', pending':''}</small></span><span class="val">${gbp(l.v)}</span></div>${l.of?'':`<button class="sm" data-pend="${l.id}">${l.pend?'Mark as paid':'Mark as pending'}</button> ${l.pend||S.log.some(x=>x.of===l.id)?'':`<button class="sm" data-ref="${l.id}">Refunded</button>`}`} <button class="sm" data-undo="${l.id}">Remove</button></div>`).join('')||'<small>Nothing yet. Open a card and tap "I paid with this card".</small>';
+ return`${back}<div class="top"><span class="av" style="display:grid;place-items:center">${esc((name||'?')[0].toUpperCase())}</span><div class="g"><b>${esc(name)}</b>Your profile and settings</div></div>
+ ${dd('me','My details',`<label>First name<input data-s="name" value="${esc(name)}"></label>`)}
+ ${dd('cards','My cards',`${mine.map(c=>`<button class="pick" data-open="${c[0]}">${c[1]}<span>›</span></button>`).join('')||'<small>No cards yet.</small>'}<button class="cta" data-go="manage">Add or remove cards</button>`)}
+ ${dd('log','My purchases and cashback',logs)}
+ ${dd('offers','My offers',`${S.offers.map(o=>`<div class="d"><b>${esc(o.shop)}</b>: ${o.pct?o.val+'%':gbp(o.val)} on ${C[o.card].name}<br><small>${o.end?'Ends '+o.end+'. ':''}${o.on?'Activated':'Not activated'}</small><br>${o.on?'':`<button class="sm" data-on="${o.id}">I activated it</button> `}<button class="sm" data-del="${o.id}">Delete</button></div>`).join('')}<form id="of"><label>Shop<input name="shop" required></label><label>Type<select name="kind"><option>Shopping</option><option>Hotels</option><option>Flights</option></select></label><label>Card<select name="card">${cmp.filter(c=>!S.off[c[0]]).map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></label><label>Reward type<select name="pct"><option value="1">Percent back</option><option value="">Pounds back</option></select></label><label>Reward<input name="val" type="number" step="any" min="0" required></label><label>Minimum spend £<input name="min" type="number" step="any" min="0"></label><label>Cap £<input name="cap" type="number" step="any" min="0"></label><label>Ends<input name="end" type="date"></label><label class="ck"><input type="checkbox" name="on">Already activated</label><button class="cta">Save offer</button></form>`)}
+ ${dd('bonus','Bonus tracker','<small>Track a spend target and its deadline.</small><button class="cta" data-go="bonus">Open bonus tracker</button>')}
+ ${dd('rules','Card rules (Chase, Santander)',`<small>Chase: ${S.pays} of 15 payments this month</small><div class="bar"><i style="width:${Math.min(100,S.pays/.15)}%"></i></div><button class="sm" data-pay="-1">−1</button> <button class="sm" data-pay="1">+1</button> <button class="sm" data-pay="15">I have 15</button><label class="ck"><input type="checkbox" data-s="save" ${S.save?'checked':''}>£1,000 or more in Chase savings</label><small>Cashback used: ${gbp(S.used)} of £20. ${chaseOk()?'Rules met: 2% is counted.':'Not met yet: Chase counts as 0%.'} Check the rules in your app.</small><label>Month you opened Santander<input type="month" data-s="sanFrom" value="${S.sanFrom}"></label>`)}
+ ${dd('set','Settings',`<label>Value of 1 Amex point, in US cents<input type="number" step=".1" min="0" data-s="pv" value="${S.pv}"></label><label>Cost to repay Amex in dollars, %<input type="number" step=".1" min="0" data-s="usd" value="${S.usd}"></label><label class="ck"><input type="checkbox" data-s="zilch" ${S.zilch?'checked':''}>Count Zilch 2% (I unlock it first)</label><b>Tips before you pay</b>${Object.keys(EX).map(k=>`<label class="ck"><input type="checkbox" data-ex="${k}" ${S.noex[k]?'':'checked'}>${EX[k][0]}</label>`).join('')}`)}
+ ${dd('priv','Privacy and reset','<small>What you type stays on this phone. No card numbers or bank logins. Your location goes to OpenStreetMap only when you tap Nearby. Test version, not financial advice. Pay credit cards in full.</small><br><button class="sm" data-reset>Reset everything</button>')}`};
+
+V.manage=()=>{const pick=(k,t,l)=>dd(k,t,l.map(c=>`<label class="pick" data-n="${esc(c[1].toLowerCase())}">${c[1]}<input type="checkbox" data-card="${c[0]}" ${S.off[c[0]]?'':'checked'}></label>`).join(''));
+ const by=f=>CARDS.filter(c=>c[0]!=='bprem'&&f(c[2]));
+ return`${S.setup?back:''}<h1>${S.setup?'My cards':'Hunt the best card before you pay.'}</h1><p class="mute" style="margin-bottom:10px">Tick the cards you have. No card numbers needed.</p><input id="find" placeholder="Search a card" aria-label="Search a card" style="margin-bottom:12px">
+ ${pick('pc','Credit cards',by(t=>t==='Credit'||t==='Charge'))}${pick('pd','Debit cards',by(t=>t==='Debit'))}${pick('po','Other cards',by(t=>t==='Business'||t==='Pay now'))}<button class="cta" data-done>Open my wallet</button>`};
+OPEN.add('pc');OPEN.add('pd');
+addEventListener('input',e=>{if(e.target.id!=='find')return;const q=e.target.value.trim().toLowerCase();document.querySelectorAll('[data-n]').forEach(l=>l.hidden=!l.dataset.n.includes(q));if(q)document.querySelectorAll('details').forEach(d=>d.open=true)});
+addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.sec)OPEN.add(d.sec);
+ if(d.open){PAID=null;payOpen=false;creditEdit=false;['earn','ben','dates','coff','pic'].forEach(k=>OPEN.delete(k))}
+ if('pay2'in d){payOpen=true;PAID=null;draw()}
+ if('cedit'in d){creditEdit=true;draw()}});
+addEventListener('submit',e=>{if(e.target.id!=='pay')return;const f=Object.fromEntries(new FormData(e.target)),amt=+f.amt;if(!(amt>0))return;
+ const q={cat:f.cat,amt,abroad:false,amex:true,shop:f.shop||''},r=rank(q).find(x=>x.id===card),v=r?r.net:0,ch=card==='chase'?base('chase',q).v:0,p=card==='chase'?1:0;
+ S.pays+=p;S.used+=ch;S.log.push({id:Date.now(),cat:f.cat,amt,card,v,c:ch,p,d:iso()});payOpen=false;
+ PAID=NORATE(card)?`Saved ${gbp(amt)}. No cashback counted: this card has no rate yet.`:`Saved. Estimated cashback: ${gbp(v)}.`;draw()});
+addEventListener('submit',e=>{if(e.target.id==='cf'){creditEdit=false;draw()}});
 const NAV=[['home','Home','M3 11l9-8 9 8M5 10v10h14V10'],['offers','Offers','M3 12V4h8l10 10-8 8zM7.5 8h.01'],['nearby','Nearby','M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11zM12 12a2 2 0 100-4 2 2 0 000 4z'],['points','Points','M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z']];
 function draw(top){roll();$('#app').innerHTML=V[view]();$('#nav').innerHTML=NAV.map(([k,t,d])=>`<button data-go="${k}" ${view===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${t}</button>`).join('');keep();if(top){if(view!=='offers')offCard='';scrollTo(0,0)}}
 addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if('done'in d){S.setup=true;view='cards';return draw(1)}if(d.tab){tab=d.tab;return draw()}if(d.go){view=d.go;return draw(1)}if('find'in d)return find();if(d.pick){Q.cat=d.pick;Q.shop=d.name||'';if(d.amt)Q.amt=+d.amt;view='best';return draw(1)}if(d.cat){Q.cat=d.cat;return draw()}
+ if('done'in d){S.setup=true;view='home';return draw(1)}if(d.tab){tab=d.tab;return draw()}if(d.go){view=d.go;return draw(1)}if('find'in d)return find();if(d.pick){Q.cat=d.pick;Q.shop=d.name||'';if(d.amt)Q.amt=+d.amt;view='best';return draw(1)}if(d.cat){Q.cat=d.cat;return draw()}
  if(d.log){const r=rank(Q).find(x=>x.id===d.log);if(!r)return;const c=d.log==='chase'?base('chase',Q).v:0,p=d.log==='chase'?1:0;S.pays+=p;S.used+=c;S.log.push({id:Date.now(),cat:Q.cat,amt:Q.amt,card:d.log,v:r.net,c,p,d:iso()});view='home';return draw(1)}
  if(d.undo){const l=S.log.find(x=>x.id==d.undo),gone=S.log.filter(x=>x===l||x.of===l.id);for(const g of gone)if(g.d.startsWith(S.m)){S.used=Math.max(0,S.used-g.c);S.pays=Math.max(0,S.pays-g.p)}S.log=S.log.filter(x=>!gone.includes(x));return draw()}
  if(d.pend){const l=S.log.find(x=>x.id==d.pend);l.pend=!l.pend;return draw()}
